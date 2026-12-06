@@ -20,9 +20,29 @@ html.yc-hide-page-ads .ad-overlay {
     display: none !important;
 }
 
+html.yc-block-video-ads .ytp-ad-module,
 html.yc-block-video-ads .ytp-ad-overlay-container,
-html.yc-block-video-ads .ytp-ad-text-overlay {
+html.yc-block-video-ads .ytp-ad-overlay-slot,
+html.yc-block-video-ads .ytp-ad-player-overlay,
+html.yc-block-video-ads .ytp-ad-player-overlay-layout,
+html.yc-block-video-ads .ytp-ad-image-overlay,
+html.yc-block-video-ads .ytp-ad-text-overlay,
+html.yc-block-video-ads .ytp-ad-message-container,
+html.yc-block-video-ads .ytp-ad-preview-container,
+html.yc-block-video-ads .ytp-ad-persistent-progress-bar-container,
+html.yc-block-video-ads .ytp-ad-skip-button-slot,
+html.yc-block-video-ads .ytp-suggested-action,
+html.yc-block-video-ads .ytp-suggested-action-badge,
+html.yc-hide-page-ads ytd-merch-shelf-renderer,
+html.yc-hide-page-ads ytd-product-details-renderer,
+html.yc-block-video-ads ytd-merch-shelf-renderer,
+html.yc-block-video-ads ytd-product-details-renderer {
     display: none !important;
+}
+
+html.yc-block-video-ads .ad-showing .video-stream,
+html.yc-block-video-ads .ad-interrupting .video-stream {
+    opacity: 0 !important;
 }
 
 html.yc-hide-shorts-tab a[title="Shorts"],
@@ -151,18 +171,10 @@ html.yc-hide-nonlists ytd-guide-section-renderer:nth-child(n + 2) {
 }
 
 .yc-dislike-count {
-    color: #f1f1f1;
-    font: 400 12px/1.2 Roboto, Arial, sans-serif;
-    text-align: center;
+    margin-inline-start: 6px;
+    color: inherit;
+    font: inherit;
     pointer-events: none;
-}
-
-button > .yc-dislike-count {
-    margin-left: 6px;
-}
-
-div.yc-dislike-count {
-    margin-top: 6px;
 }
 
 ytd-enforcement-message-view-model,

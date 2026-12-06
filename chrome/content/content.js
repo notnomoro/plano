@@ -301,9 +301,6 @@ function dismissAdWall() {
         document.documentElement.style.overflow = "";
         document.body.style.overflow = "";
     }
-    const video = document.querySelector("#movie_player video, video.html5-main-video");
-    const ad = document.querySelector(".ad-showing, .ad-interrupting");
-    if (video && video.paused && !ad) video.play().catch(() => {});
 }
 
 function skipVideoAd() {
@@ -347,7 +344,7 @@ function syncAds() {
         return;
     }
     if (adTimer) return;
-    adTimer = setInterval(skipVideoAd, 200);
+    adTimer = setInterval(skipVideoAd, 50);
 }
 
 function clearAutoplayTimers() {
@@ -764,39 +761,64 @@ function dislikeWanted() {
     return Boolean(settings.active && settings.dislikes && settings.dislikes.show);
 }
 
-function isDislikeLabel(label) {
-    return /dislike|no me gusta|nicht gefällt|je n['’]aime pas|não gostei|non mi piace/i.test(label);
-}
-
-function isLikeLabel(label) {
-    if (isDislikeLabel(label)) return false;
-    return /\blike\b|me gusta|gefällt mir|j['’]aime|gostei|mi piace/i.test(label);
-}
-
 function formatDislikes(count) {
     const locale = document.documentElement.lang || "es";
-    return new Intl.NumberFormat(locale, { notation: "compact" }).format(count);
+    return new Intl.NumberFormat(locale, {
+        notation: "compact",
+        compactDisplay: "short",
+    }).format(count);
 }
 
 function clearDislikeCounts() {
     document.querySelectorAll(".yc-dislike-count").forEach((node) => node.remove());
 }
 
+function queryAcrossShadows(root, selector) {
+    if (!root) return null;
+    const direct = root.querySelector?.(selector);
+    if (direct) return direct;
+    const nodes = root.querySelectorAll?.("*") || [];
+    for (const node of nodes) {
+        if (!node.shadowRoot) continue;
+        const found = queryAcrossShadows(node.shadowRoot, selector);
+        if (found) return found;
+    }
+    return null;
+}
+
+function dislikeControl() {
+    const buttons = document.querySelector("#menu-container #top-level-buttons-computed, ytd-watch-metadata #top-level-buttons-computed");
+    const scoped = buttons?.querySelector("dislike-button-view-model, #segmented-dislike-button");
+    return scoped || document.querySelector("ytd-watch-metadata dislike-button-view-model, #segmented-dislike-button");
+}
+
+function dislikeFace(control) {
+    if (!control) return null;
+    if (control.matches?.("button, tp-yt-paper-button")) return control;
+    return control.querySelector("button, tp-yt-paper-button")
+        || queryAcrossShadows(control, "button, tp-yt-paper-button")
+        || control;
+}
+
 function paintDislike(videoId, count) {
-    clearDislikeCounts();
+    document.querySelectorAll(".yc-dislike-count").forEach((node) => {
+        if (node.dataset.videoId !== videoId) node.remove();
+    });
     if (typeof count !== "number") return;
-    const text = formatDislikes(count);
-    const labeled = [...document.querySelectorAll("button[aria-label]")];
-    const dislike = labeled.find((button) => isDislikeLabel(button.getAttribute("aria-label") || ""));
-    const like = labeled.find((button) => isLikeLabel(button.getAttribute("aria-label") || ""));
-    const host = dislike || (like && like.parentElement);
-    if (!host) return;
-    const badge = document.createElement(dislike ? "span" : "div");
-    badge.className = "yc-dislike-count";
+    const face = dislikeFace(dislikeControl());
+    if (!face) return;
+    let badge = face.querySelector(".yc-dislike-count");
+    if (!badge) {
+        badge = document.createElement("div");
+        badge.className = "yc-dislike-count ytSpecButtonShapeNextButtonTextContent yt-spec-button-shape-next__button-text-content";
+        badge.setAttribute("role", "text");
+        face.appendChild(badge);
+        face.style.width = "auto";
+        face.classList.remove("ytSpecButtonShapeNextIconButton", "yt-spec-button-shape-next--icon-button");
+        face.classList.add("ytSpecButtonShapeNextIconLeading", "yt-spec-button-shape-next--icon-leading");
+    }
     badge.dataset.videoId = videoId;
-    badge.textContent = text;
-    if (dislike) dislike.appendChild(badge);
-    else like.insertAdjacentElement("afterend", badge);
+    badge.textContent = formatDislikes(count);
 }
 
 function syncDislikes() {

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.1] - 2026-12-06
+
+### Corregido
+
+- Pausar el video ya no lo vuelve a poner en marcha.
+- El anuncio del reproductor y el aviso de producto se ocultan antes de que se vean.
+- El número de «no me gusta» se escribe dentro del botón nuevo de YouTube.
+
 ## [1.3.0] - 2026-12-06
 
 ### Cambiado

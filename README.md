@@ -13,7 +13,7 @@
   [![Edge](https://img.shields.io/badge/Edge-MV3-0078D4?logo=microsoftedge&logoColor=white)](docs/instalacion.md)
   [![Firefox](https://img.shields.io/badge/Firefox-121%2B-FF7139?logo=firefox&logoColor=white)](docs/instalacion.md)
   [![Manifest](https://img.shields.io/badge/Manifest-V3-1a73e8)](chrome/manifest.json)
-  [![Versión](https://img.shields.io/badge/versión-1.3.0-orange)](CHANGELOG.md)
+  [![Versión](https://img.shields.io/badge/versión-1.3.1-orange)](CHANGELOG.md)
   [![Licencia](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
   [![Hecho por](https://img.shields.io/badge/hecho%20por-notnomoro-111111)](https://github.com/notnomoro)
 
