@@ -115,3 +115,52 @@ html.yc-hide-nonlists ytd-guide-section-renderer:nth-child(n + 2) {
         color: #606060;
     }
 }
+
+.yc-sponsor-bars {
+    position: absolute;
+    inset: 0;
+    z-index: 80;
+    pointer-events: none;
+}
+
+.yc-sponsor-mark {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    min-width: 2px;
+    opacity: 0.85;
+}
+
+.yc-sponsor-notice {
+    position: absolute;
+    left: 16px;
+    bottom: 72px;
+    z-index: 40;
+    padding: 6px 10px;
+    border-left: 3px solid #00d400;
+    border-radius: 2px;
+    background: rgba(0, 0, 0, 0.78);
+    color: #fff;
+    font: 600 13px/1.2 Arial, sans-serif;
+    pointer-events: none;
+    opacity: 0;
+}
+
+.yc-sponsor-notice.is-on {
+    opacity: 1;
+}
+
+.yc-dislike-count {
+    color: #f1f1f1;
+    font: 400 12px/1.2 Roboto, Arial, sans-serif;
+    text-align: center;
+    pointer-events: none;
+}
+
+button > .yc-dislike-count {
+    margin-left: 6px;
+}
+
+div.yc-dislike-count {
+    margin-top: 6px;
+}

@@ -8,7 +8,7 @@ La columna «Por defecto» es el estado de una instalación nueva.
 
 | Ajuste | Por defecto | Qué hace |
 |---|---|---|
-| Protección | Encendida | Aplica Anuncios, Shorts y Enfoque. Apagada, YouTube queda como está y los demás interruptores se conservan. |
+| Protección | Encendida | Aplica Anuncios, Patrocinios, Shorts y Enfoque. Apagada, YouTube queda como está y los demás interruptores se conservan. |
 
 ## Anuncios
 
@@ -19,6 +19,25 @@ La columna «Por defecto» es el estado de una instalación nueva.
 
 El bloqueo de video no pide permiso de red. Mira el reproductor que ya está en la pestaña.
 
+## Patrocinios
+
+Los tiempos los marca la gente en [SponsorBlock](https://github.com/ajayyy/SponsorBlock). Corte solo los lee. Al instalar, el único interruptor encendido de esta sección es el de patrocinadores. Si los apagas todos, no hay petición.
+
+| Ajuste | Por defecto | Qué hace |
+|---|---|---|
+| Saltar patrocinadores | Encendido | Salta el tramo de publicidad del propio creador. |
+| Saltar autopromo | Apagado | Salta la promo de otro video, canal o tienda del creador. |
+| Saltar avisos | Apagado | Salta el recordatorio de suscribirse, dar like o pulsar la campana. |
+| Saltar intros | Apagado | Salta la introducción y el interludio. |
+| Saltar créditos | Apagado | Salta los créditos y la despedida. |
+| Saltar resúmenes | Apagado | Salta el avance o el resumen de lo ya visto. |
+| Saltar relleno | Apagado | Salta el relleno que no aporta al tema. |
+| Saltar música ajena | Apagado | Salta la música que no forma parte del video. |
+
+En la barra del reproductor se ve el tramo. Al saltarlo, aparece el nombre un momento: Patrocinio, Intro, Créditos, y así. Si el tramo es de silencio, el video sigue y solo se quita el audio. Rebobinar dentro del tramo lo deja reproducirse.
+
+La petición manda los primeros 4 caracteres del SHA-256 del id del video, las categorías encendidas y si el tramo es de salto o de silencio. El detalle está en [Privacidad](privacidad.md).
+
 ## Shorts
 
 | Ajuste | Por defecto | Qué hace |
@@ -28,6 +47,14 @@ El bloqueo de video no pide permiso de red. Mira el reproductor que ya está en 
 | Ocultar Shorts del feed | Encendido | Quita estantes y tarjetas de Shorts del inicio y de las parrillas. |
 
 Si la redirección está apagada y sigues dentro de un Short, aparece un botón **Reproductor** para abrirlo en una pestaña normal.
+
+## Dislikes
+
+| Ajuste | Por defecto | Qué hace |
+|---|---|---|
+| Mostrar el contador | Encendido | Escribe el número de dislikes junto al botón, en un video normal y en un Short. |
+
+La idea de volver a mostrar ese número en Shorts viene de [YouTube Shorts Dislike Returner](https://github.com/Kirakiller1547/Youtube-Shorts-Dislike-Returner-), de Kirakiller1547. El conteo lo publica [Return YouTube Dislike](https://returnyoutubedislike.com). Con el interruptor encendido, la extensión manda el id completo del video a `returnyoutubedislikeapi.com`. Apagado, esa petición no se hace. El detalle está en [Privacidad](privacidad.md).
 
 ## Enfoque · Inicio
 
@@ -61,6 +88,8 @@ Si la redirección está apagada y sigues dentro de un Short, aparece un botón 
 
 ## Qué no hace
 
-- No inicia sesión, no lee tu cuenta y no envía lo que miras a ningún servidor.
+- No inicia sesión, no lee tu cuenta y no envía tramos nuevos a SponsorBlock.
+- Con Patrocinios encendido, manda un prefijo del hash a `sponsor.ajay.app`, no el id completo. Con esa sección apagada, esa petición no se hace.
+- Con Dislikes encendido, manda el id completo del video a `returnyoutubedislikeapi.com` para leer el contador. Apagado, esa petición no se hace.
 - No modifica YouTube fuera de `*.youtube.com`.
 - No bloquea la red de anuncios en otros sitios. Solo actúa dentro de la página de YouTube.

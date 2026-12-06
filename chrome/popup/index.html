@@ -3,205 +3,308 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Youtube Clean</title>
+    <title>Corte</title>
     <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-    <section class="screen" data-screen="home">
-        <header class="topbar">
-            <span class="mark">
-                <img src="../assets/logo.svg" alt="" width="35" height="35">
-            </span>
-            <h1 class="title">Youtube Clean</h1>
-            <span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-        </header>
-        <div class="content">
-            <button type="button" class="protect" data-toggle="active" role="switch" aria-checked="true">
-                <span class="protect-copy">
-                    <span class="protect-title">Protección</span>
-                    <span class="protect-sub">YouTube más limpio en esta pestaña</span>
-                </span>
-                <img class="switch-art" src="../assets/switch-on.svg" alt="" width="52" height="32">
-            </button>
-            <h2 class="group">Ajustes</h2>
-            <div class="card">
-                <button type="button" class="nav-row" data-nav="ads">
-                    <span class="well">
-                        <span class="glyph glyph-ads">
-                            <img src="../assets/ads.svg" alt="" width="19.7657" height="17.3657">
-                        </span>
-                    </span>
-                    <span class="nav-copy">
-                        <span class="nav-label">Anuncios</span>
-                        <span class="nav-support">Video y página</span>
-                    </span>
-                    <span class="glyph glyph-chevron">
-                        <img src="../assets/chevron.svg" alt="" width="10.4971" height="18.7314">
-                    </span>
-                </button>
-                <button type="button" class="nav-row" data-nav="shorts">
-                    <span class="well">
-                        <span class="glyph glyph-play">
-                            <img src="../assets/play.svg" alt="" width="19.2" height="19.2">
-                        </span>
-                    </span>
-                    <span class="nav-copy">
-                        <span class="nav-label">Shorts</span>
-                        <span class="nav-support">Reproductor, pestaña y feed</span>
-                    </span>
-                    <span class="glyph glyph-chevron">
-                        <img src="../assets/chevron.svg" alt="" width="10.4971" height="18.7314">
-                    </span>
-                </button>
-                <button type="button" class="nav-row" data-nav="focus">
-                    <span class="well">
-                        <span class="glyph glyph-focus">
-                            <img src="../assets/focus.svg" alt="" width="19.2" height="19.2">
-                        </span>
-                    </span>
-                    <span class="nav-copy">
-                        <span class="nav-label">Enfoque</span>
-                        <span class="nav-support">Feed, reproducción y diseño</span>
-                    </span>
-                    <span class="glyph glyph-chevron">
-                        <img src="../assets/chevron.svg" alt="" width="10.4971" height="18.7314">
-                    </span>
-                </button>
-            </div>
-            <div class="spacer"></div>
-            <p class="footer">Youtube Clean</p>
-        </div>
-    </section>
+    <main class="screen">
+        <div class="grain" aria-hidden="true"></div>
 
-    <section class="screen" data-screen="ads" hidden>
-        <header class="topbar topbar-back">
-            <button type="button" class="back-btn" data-back aria-label="Volver">
-                <span class="glyph glyph-back">
-                    <img src="../assets/back.svg" alt="" width="19.5314" height="18.7314">
-                </span>
-            </button>
-            <h1 class="title">Anuncios</h1>
-            <span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-        </header>
         <div class="content">
-            <p class="intro">Anuncios de video y bloques en la página.</p>
-            <div class="card">
-                <button type="button" class="switch-row" data-option="ads.blockVideo" role="switch" aria-checked="true">
-                    <span class="switch-label">Bloquear anuncios de video</span>
-                    <img class="switch-art" src="../assets/switch-on.svg" alt="" width="52" height="32">
-                </button>
-                <button type="button" class="switch-row" data-option="ads.hidePage" role="switch" aria-checked="true">
-                    <span class="switch-label">Ocultar anuncios de página</span>
-                    <img class="switch-art" src="../assets/switch-on.svg" alt="" width="52" height="32">
-                </button>
-            </div>
-        </div>
-    </section>
+            <!-- Cabecera -->
+            <header class="head dimmable">
+                <div class="panel brand">
+                    <h1>CORTE</h1>
+                </div>
+                <div class="panel meta">
+                    <p>// v1.1.2</p>
+                    <p class="yt">YT</p>
+                </div>
+            </header>
 
-    <section class="screen" data-screen="shorts" hidden>
-        <header class="topbar topbar-back">
-            <button type="button" class="back-btn" data-back aria-label="Volver">
-                <span class="glyph glyph-back">
-                    <img src="../assets/back.svg" alt="" width="19.5314" height="18.7314">
-                </span>
-            </button>
-            <h1 class="title">Shorts</h1>
-            <span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-        </header>
-        <div class="content">
-            <p class="intro">Pasa los Shorts al reproductor normal.</p>
-            <div class="card">
-                <button type="button" class="switch-row" data-option="shorts.redirect" role="switch" aria-checked="true">
-                    <span class="switch-label">Abrir Shorts en el reproductor normal</span>
-                    <img class="switch-art" src="../assets/switch-on.svg" alt="" width="52" height="32">
-                </button>
-                <button type="button" class="switch-row" data-option="shorts.hideTab" role="switch" aria-checked="false">
-                    <span class="switch-label">Ocultar pestaña de Shorts</span>
-                    <img class="switch-art" src="../assets/switch-off.svg" alt="" width="52" height="32">
-                </button>
-                <button type="button" class="switch-row" data-option="shorts.hideFeed" role="switch" aria-checked="true">
-                    <span class="switch-label">Ocultar Shorts del feed</span>
-                    <img class="switch-art" src="../assets/switch-on.svg" alt="" width="52" height="32">
-                </button>
-            </div>
-        </div>
-    </section>
+            <!-- Hero -->
+            <section class="panel hero dimmable">
+                <canvas class="hero-canvas" width="440" height="200" aria-hidden="true"></canvas>
+                <div class="hero-lines">
+                    <p>QUITA.</p>
+                    <p>CORTA.</p>
+                    <p>MIRA.</p>
+                </div>
+            </section>
 
-    <section class="screen" data-screen="focus" hidden>
-        <header class="topbar topbar-back">
-            <button type="button" class="back-btn" data-back aria-label="Volver">
-                <span class="glyph glyph-back">
-                    <img src="../assets/back.svg" alt="" width="19.5314" height="18.7314">
+            <div class="ruler dimmable" aria-hidden="true">
+                <span>0</span>
+                <div class="ruler-track"><i class="ruler-mark"></i></div>
+                <span>TODO</span>
+            </div>
+
+            <!-- Maestro -->
+            <button type="button" class="panel master" data-toggle="active" role="switch" aria-checked="true">
+                <span class="corner tl" aria-hidden="true"></span>
+                <span class="corner tr" aria-hidden="true"></span>
+                <span class="corner bl" aria-hidden="true"></span>
+                <span class="corner br" aria-hidden="true"></span>
+                <span class="copy">
+                    <span class="row-title">Encendido</span>
+                    <span class="row-note">// TODO LO DE ABAJO ESTÁ APLICADO</span>
                 </span>
+                <span class="mark" aria-hidden="true"></span>
             </button>
-            <h1 class="title">Enfoque</h1>
-            <span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-        </header>
-        <div class="content">
-            <p class="intro">Elige qué partes de YouTube se ocultan.</p>
-            <div class="card">
-                <h2 class="group">Inicio</h2>
-                <button type="button" class="switch-row" data-option="focus.hideFeed" role="switch" aria-checked="false">
-                    <span class="switch-label">Ocultar feed</span>
-                    <img class="switch-art" src="../assets/switch-off.svg" alt="" width="52" height="32">
+
+            <!-- Anuncios -->
+            <section class="group dimmable">
+                <button type="button" class="group-head" aria-expanded="true" aria-controls="group-ads">
+                    <span>// ANUNCIOS</span>
+                    <span class="leader" aria-hidden="true"></span>
+                    <span class="count">2/2</span>
                 </button>
-                <button type="button" class="switch-row" data-option="focus.hideRecommended" role="switch" aria-checked="false">
-                    <span class="switch-label">Ocultar recomendados</span>
-                    <img class="switch-art" src="../assets/switch-off.svg" alt="" width="52" height="32">
+                <div class="group-body" id="group-ads">
+                    <div class="group-inner">
+                        <button type="button" class="strip" data-option="ads.blockVideo" role="switch" aria-checked="true">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Saltar los del video</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="strip" data-option="ads.hidePage" role="switch" aria-checked="true">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Quitar los de la página</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Patrocinios -->
+            <section class="group dimmable">
+                <button type="button" class="group-head" aria-expanded="true" aria-controls="group-sponsor">
+                    <span>// PATROCINIOS</span>
+                    <span class="leader" aria-hidden="true"></span>
+                    <span class="count">1/8</span>
                 </button>
-                <button type="button" class="switch-row" data-option="focus.hideTrending" role="switch" aria-checked="false">
-                    <span class="switch-label">Ocultar tendencias</span>
-                    <img class="switch-art" src="../assets/switch-off.svg" alt="" width="52" height="32">
+                <div class="group-body" id="group-sponsor">
+                    <div class="group-inner">
+                        <button type="button" class="strip" data-option="sponsor.sponsor" role="switch" aria-checked="true">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Saltar patrocinadores</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="strip" data-option="sponsor.selfpromo" role="switch" aria-checked="false">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Saltar autopromo</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="strip" data-option="sponsor.interaction" role="switch" aria-checked="false">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Saltar avisos</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="strip" data-option="sponsor.intro" role="switch" aria-checked="false">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Saltar intros</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="strip" data-option="sponsor.outro" role="switch" aria-checked="false">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Saltar créditos</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="strip" data-option="sponsor.preview" role="switch" aria-checked="false">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Saltar resúmenes</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="strip" data-option="sponsor.filler" role="switch" aria-checked="false">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Saltar relleno</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="strip" data-option="sponsor.music_offtopic" role="switch" aria-checked="false">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Saltar música ajena</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Shorts -->
+            <section class="group dimmable">
+                <button type="button" class="group-head" aria-expanded="true" aria-controls="group-shorts">
+                    <span>// SHORTS</span>
+                    <span class="leader" aria-hidden="true"></span>
+                    <span class="count">2/3</span>
                 </button>
-                <button type="button" class="switch-row" data-option="focus.hideSubBar" role="switch" aria-checked="false">
-                    <span class="switch-label">Ocultar barra de suscripciones</span>
-                    <img class="switch-art" src="../assets/switch-off.svg" alt="" width="52" height="32">
+                <div class="group-body" id="group-shorts">
+                    <div class="group-inner">
+                        <button type="button" class="strip" data-option="shorts.redirect" role="switch" aria-checked="true">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Abrirlos como un video</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="strip" data-option="shorts.hideTab" role="switch" aria-checked="false">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Esconder la pestaña</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="strip" data-option="shorts.hideFeed" role="switch" aria-checked="true">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Esconderlos del inicio</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Inicio -->
+            <section class="group dimmable">
+                <button type="button" class="group-head" aria-expanded="true" aria-controls="group-home">
+                    <span>// INICIO</span>
+                    <span class="leader" aria-hidden="true"></span>
+                    <span class="count">0/5</span>
                 </button>
-                <button type="button" class="switch-row" data-option="focus.hideNotificationBell" role="switch" aria-checked="false">
-                    <span class="switch-label">Ocultar campana</span>
-                    <img class="switch-art" src="../assets/switch-off.svg" alt="" width="52" height="32">
+                <div class="group-body" id="group-home">
+                    <div class="group-inner">
+                        <button type="button" class="strip" data-option="focus.hideFeed" role="switch" aria-checked="false">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Esconder el inicio</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="strip" data-option="focus.hideRecommended" role="switch" aria-checked="false">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Esconder recomendados</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="strip" data-option="focus.hideTrending" role="switch" aria-checked="false">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Esconder tendencias</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="strip" data-option="focus.hideSubBar" role="switch" aria-checked="false">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Esconder suscripciones</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="strip" data-option="focus.hideNotificationBell" role="switch" aria-checked="false">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Esconder la campana</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- El video -->
+            <section class="group dimmable">
+                <button type="button" class="group-head" aria-expanded="true" aria-controls="group-video">
+                    <span>// EL VIDEO</span>
+                    <span class="leader" aria-hidden="true"></span>
+                    <span class="count">2/6</span>
                 </button>
+                <div class="group-body" id="group-video">
+                    <div class="group-inner">
+                        <button type="button" class="strip" data-option="focus.hideRelated" role="switch" aria-checked="true">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Esconder relacionados</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="strip" data-option="focus.hideComments" role="switch" aria-checked="false">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Esconder comentarios</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="strip" data-option="focus.hideLiveChat" role="switch" aria-checked="false">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Esconder el chat</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="strip" data-option="focus.hideMerch" role="switch" aria-checked="false">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Esconder la tienda</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="strip" data-option="focus.disableAutoplay" role="switch" aria-checked="true">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Sin reproducción automática</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="strip" data-option="focus.disablePlaylists" role="switch" aria-checked="false">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Sin listas</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- El menú -->
+            <section class="group dimmable">
+                <button type="button" class="group-head" aria-expanded="true" aria-controls="group-menu">
+                    <span>// EL MENÚ</span>
+                    <span class="leader" aria-hidden="true"></span>
+                    <span class="count">0/2</span>
+                </button>
+                <div class="group-body" id="group-menu">
+                    <div class="group-inner">
+                        <button type="button" class="strip" data-option="focus.hideSidebar" role="switch" aria-checked="false">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Esconder la barra de al lado</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                        <button type="button" class="strip" data-option="focus.hideNonLists" role="switch" aria-checked="false">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Dejar solo la biblioteca</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dislikes -->
+            <section class="group dimmable">
+                <button type="button" class="group-head" aria-expanded="true" aria-controls="group-dislikes">
+                    <span>// DISLIKES</span>
+                    <span class="leader" aria-hidden="true"></span>
+                    <span class="count">1/1</span>
+                </button>
+                <div class="group-body" id="group-dislikes">
+                    <div class="group-inner">
+                        <button type="button" class="strip" data-option="dislikes.show" role="switch" aria-checked="true">
+                            <span class="caret" aria-hidden="true">▸</span>
+                            <span class="row-title">Mostrar el contador</span>
+                            <span class="mark" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="credits dimmable">
+                <p class="credits-kicker">// CRÉDITOS</p>
+                <p>El contador de dislikes en Shorts parte de <a href="https://github.com/Kirakiller1547/Youtube-Shorts-Dislike-Returner-" target="_blank" rel="noreferrer">YouTube Shorts Dislike Returner</a>, de Kirakiller1547. Los números los da <a href="https://returnyoutubedislike.com" target="_blank" rel="noreferrer">Return YouTube Dislike</a>.</p>
+                <p>Los patrocinios salen de <a href="https://github.com/ajayyy/SponsorBlock" target="_blank" rel="noreferrer">SponsorBlock</a>.</p>
+                <nav class="socials" aria-label="Redes">
+                    <a href="https://github.com/notnomoro" target="_blank" rel="noreferrer">GitHub</a>
+                    <a href="https://www.youtube.com/@notnomoro" target="_blank" rel="noreferrer">YouTube</a>
+                    <a href="https://x.com/nomorooo" target="_blank" rel="noreferrer">X</a>
+                    <a href="https://notnomoro.github.io" target="_blank" rel="noreferrer">Web</a>
+                </nav>
+            </section>
+
+            <!-- Pie -->
+            <div class="panel dialogue dimmable">
+                <p class="dialogue-text" aria-hidden="true"></p>
+                <p class="sr-only" aria-live="polite"></p>
             </div>
-            <div class="card">
-                <h2 class="group">Reproducción</h2>
-                <button type="button" class="switch-row" data-option="focus.hideRelated" role="switch" aria-checked="true">
-                    <span class="switch-label">Ocultar relacionados</span>
-                    <img class="switch-art" src="../assets/switch-on.svg" alt="" width="52" height="32">
-                </button>
-                <button type="button" class="switch-row" data-option="focus.hideComments" role="switch" aria-checked="false">
-                    <span class="switch-label">Ocultar comentarios</span>
-                    <img class="switch-art" src="../assets/switch-off.svg" alt="" width="52" height="32">
-                </button>
-                <button type="button" class="switch-row" data-option="focus.hideLiveChat" role="switch" aria-checked="false">
-                    <span class="switch-label">Ocultar chat en vivo</span>
-                    <img class="switch-art" src="../assets/switch-off.svg" alt="" width="52" height="32">
-                </button>
-                <button type="button" class="switch-row" data-option="focus.hideMerch" role="switch" aria-checked="false">
-                    <span class="switch-label">Ocultar merchandising</span>
-                    <img class="switch-art" src="../assets/switch-off.svg" alt="" width="52" height="32">
-                </button>
-                <button type="button" class="switch-row" data-option="focus.disableAutoplay" role="switch" aria-checked="true">
-                    <span class="switch-label">Desactivar reproducción automática</span>
-                    <img class="switch-art" src="../assets/switch-on.svg" alt="" width="52" height="32">
-                </button>
-                <button type="button" class="switch-row" data-option="focus.disablePlaylists" role="switch" aria-checked="false">
-                    <span class="switch-label">Desactivar listas de reproducción</span>
-                    <img class="switch-art" src="../assets/switch-off.svg" alt="" width="52" height="32">
-                </button>
-            </div>
-            <div class="card">
-                <h2 class="group">Diseño</h2>
-                <button type="button" class="switch-row" data-option="focus.hideSidebar" role="switch" aria-checked="true">
-                    <span class="switch-label">Ocultar barra lateral</span>
-                    <img class="switch-art" src="../assets/switch-on.svg" alt="" width="52" height="32">
-                </button>
-                <button type="button" class="switch-row" data-option="focus.hideNonLists" role="switch" aria-checked="false">
-                    <span class="switch-label">Mostrar solo biblioteca</span>
-                    <img class="switch-art" src="../assets/switch-off.svg" alt="" width="52" height="32">
-                </button>
+            <div class="foot dimmable">
+                <div class="panel wave" aria-hidden="true"></div>
+                <div class="panel glyph" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" width="20" height="20">
+                        <path d="M2 6 V2 H6 M14 6 V2 H10 M2 10 V14 H6 M14 10 V14 H10" fill="none" stroke="#F2F2F2" stroke-width="1"></path>
+                        <rect x="3" y="7.5" width="10" height="1" fill="#F2F2F2"></rect>
+                    </svg>
+                </div>
             </div>
         </div>
-    </section>
+    </main>
     <script src="../shared/defaults.js"></script>
     <script src="popup.js"></script>
 </body>

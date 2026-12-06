@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.2.0] - 2026-12-06
+
+### Añadido
+
+- **Dislikes**: el contador vuelve a verse en el video y en Shorts. Parte de [YouTube Shorts Dislike Returner](https://github.com/Kirakiller1547/Youtube-Shorts-Dislike-Returner-), de Kirakiller1547. El número lo da la API de Return YouTube Dislike, y solo sale si el interruptor está encendido.
+- Créditos y redes en el panel: GitHub, YouTube, X y la web de notnomoro.
+
+## [1.1.2] - 2026-12-06
+
+### Corregido
+
+- Firefox y Zen no cargaban el complemento: `background.service_worker` está desactivado ahí. El manifiesto de Firefox usa `background.scripts`.
+
+## [1.1.1] - 2026-12-06
+
+### Corregido
+
+- Los tramos de SponsorBlock no llegaban al reproductor si la respuesta del service worker se perdía. Ahora la petición sale desde la página y, si esa falla, la repite el service worker.
+- La barra no se borra mientras el reproductor está en un anuncio, porque en ese momento la duración es la del anuncio y no la del video.
+
+## [1.1.0] - 2026-12-06
+
+### Añadido
+
+- **Patrocinios** en el panel: patrocinadores (encendido al instalar), autopromo, avisos, intros, créditos, resúmenes, relleno y música ajena.
+- El reproductor adelanta esos tramos, o los silencia si el tramo es de silencio, y los pinta en la barra de progreso.
+- Los tiempos se piden a la API de [SponsorBlock](https://github.com/ajayyy/SponsorBlock). Sale el prefijo de 4 caracteres del SHA-256 del video, no el id completo. Rebobinar dentro de un tramo lo deja verse.
+
 ## [1.0.0] - 2026-11-26
 
 Primera versión que se puede instalar.
@@ -13,4 +41,7 @@ Primera versión que se puede instalar.
 - **Dos carpetas**: `chrome/` para Chrome, Edge, Brave y Opera, y `firefox/` para Firefox 121 o posterior. Hacen lo mismo; cambia la API con la que guardan los ajustes.
 - **Notas** en `docs/`: instalación, qué hace cada interruptor, cómo está armada y qué datos toca.
 
+[1.1.2]: https://github.com/notnomoro/youtube-clean/releases/tag/v1.1.2
+[1.1.1]: https://github.com/notnomoro/youtube-clean/releases/tag/v1.1.1
+[1.1.0]: https://github.com/notnomoro/youtube-clean/releases/tag/v1.1.0
 [1.0.0]: https://github.com/notnomoro/youtube-clean/releases/tag/v1.0.0

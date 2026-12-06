@@ -30,6 +30,19 @@ const YOUTUBE_CLEAN_DEFAULTS = {
         hideSidebar: false,
         hideNonLists: false,
     },
+    sponsor: {
+        sponsor: true,
+        selfpromo: false,
+        interaction: false,
+        intro: false,
+        outro: false,
+        preview: false,
+        filler: false,
+        music_offtopic: false,
+    },
+    dislikes: {
+        show: true,
+    },
 };
 
 function youtubeCleanMerge(base, extra) {

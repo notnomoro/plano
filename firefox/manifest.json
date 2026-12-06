@@ -1,20 +1,27 @@
 {
     "manifest_version": 3,
-    "name": "Youtube Clean",
-    "version": "1.0.0",
-    "description": "Quita anuncios y Shorts de YouTube, y esconde lo que distrae.",
+    "name": "Corte",
+    "version": "1.2.0",
+    "description": "Quita anuncios, patrocinios, Shorts y lo que estorba en YouTube.",
     "browser_specific_settings": {
         "gecko": {
             "id": "youtube-clean@extension.local",
             "strict_min_version": "121.0",
             "data_collection_permissions": {
-                "required": ["none"]
+                "required": ["websiteActivity"]
             }
         }
     },
     "permissions": ["storage"],
+    "host_permissions": [
+        "https://sponsor.ajay.app/*",
+        "https://returnyoutubedislikeapi.com/*"
+    ],
+    "background": {
+        "scripts": ["background.js"]
+    },
     "action": {
-        "default_title": "Youtube Clean",
+        "default_title": "Corte",
         "default_popup": "popup/index.html",
         "default_icon": {
             "16": "assets/icon16.png",
