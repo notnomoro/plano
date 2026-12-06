@@ -62,7 +62,7 @@ La idea de volver a mostrar ese número en Shorts viene de [YouTube Shorts Disli
 |---|---|---|
 | Botón en el reproductor | Encendido | Añade **Descargar** junto a los botones del video. Guarda el archivo directo que YouTube ya entregó al reproductor, con audio y video juntos. |
 
-Si el video solo llega partido en pistas separadas, el botón avisa «Sin archivo directo» y no guarda nada. El archivo se queda en tu equipo. La idea sale de [Super Video Downloader](https://github.com/alexch33/super-video-downloader), una app de Android. El código de Plano es propio.
+Si el video solo llega partido en pistas separadas, el botón avisa «No se puede guardar» y no baja nada. El archivo se queda en tu equipo.
 
 ## El aviso del bloqueador
 

@@ -1,6 +1,6 @@
 # Instalación
 
-Youtube Clean no se compila. Cada navegador carga una carpeta ya lista.
+Plano no se compila. Cada navegador carga una carpeta ya lista.
 
 | Navegador | Carpeta |
 |---|---|
@@ -11,8 +11,8 @@ La versión de la extensión está en `manifest.json`.
 
 ## Desde una release
 
-1. Abre la [página de releases](https://github.com/notnomoro/youtube-clean/releases).
-2. Descarga `youtube-clean-chrome.zip` o `youtube-clean-firefox.zip`.
+1. Abre la [página de releases](https://github.com/notnomoro/plano/releases).
+2. Descarga `plano-chrome.zip` o `plano-firefox.zip`.
 3. Descomprime el zip. Dentro tiene que verse `manifest.json`, no otra carpeta con el mismo nombre.
 4. Sigue los pasos del navegador, aquí abajo, y elige esa carpeta descomprimida.
 
@@ -25,7 +25,7 @@ La versión de la extensión está en `manifest.json`.
    - Opera: `opera://extensions`
 2. Activa el **modo de desarrollador**.
 3. Pulsa **Cargar descomprimida** y selecciona la carpeta `chrome/` (o la carpeta descomprimida de la release).
-4. Fija Youtube Clean en la barra si quieres tener el icono a mano.
+4. Fija Plano en la barra si quieres tener el icono a mano.
 5. Abre [YouTube](https://www.youtube.com) o recarga la pestaña si ya estaba abierta.
 
 ## Firefox
@@ -55,4 +55,4 @@ Desde la raíz del repositorio, en PowerShell:
 ./scripts/package.ps1
 ```
 
-Genera `dist/youtube-clean-chrome.zip` y `dist/youtube-clean-firefox.zip`. Esas carpetas no se suben a git.
+Genera `dist/plano-chrome.zip` y `dist/plano-firefox.zip`. Esas carpetas no se suben a git.

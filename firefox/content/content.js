@@ -855,7 +855,7 @@ function syncDownload() {
     button.type = "button";
     button.className = "yc-download";
     button.dataset.videoId = videoId;
-    button.textContent = "Descargar";
+    button.textContent = "Guardar video";
     button.addEventListener("click", () => {
         const player = document.getElementById("movie_player");
         const response = player && typeof player.getPlayerResponse === "function"
@@ -863,7 +863,7 @@ function syncDownload() {
             : null;
         const format = bestDirectFormat(response);
         if (!format) {
-            button.textContent = "Sin archivo directo";
+            button.textContent = "No se puede guardar";
             return;
         }
         const title = (document.title || "video")
@@ -877,7 +877,7 @@ function syncDownload() {
             url: format.url,
             filename: `${title}${height}.mp4`,
         }, (result) => {
-            button.textContent = result && result.ok ? "Descargando" : "No se pudo guardar";
+            button.textContent = result && result.ok ? "Guardando…" : "No se pudo guardar";
         });
     });
     bar.appendChild(button);

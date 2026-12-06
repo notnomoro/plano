@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="chrome/assets/icon128.png" alt="Icono de Youtube Clean" width="96" height="96">
+  <img src="chrome/assets/icon128.png" alt="Icono de Plano" width="96" height="96">
 
-  # Youtube Clean
+  # Plano
 
   **YouTube, solo el video. Anuncios, patrocinios, Shorts y el ruido de alrededor, fuera.**
 
@@ -17,11 +17,11 @@
   [![Licencia](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
   [![Hecho por](https://img.shields.io/badge/hecho%20por-notnomoro-111111)](https://github.com/notnomoro)
 
-  [Descargar](https://github.com/notnomoro/youtube-clean/releases) · [Instalación](docs/instalacion.md) · [Reportar un problema](https://github.com/notnomoro/youtube-clean/issues) · [Web](https://notnomoro.github.io)
+  [Descargar](https://github.com/notnomoro/plano/releases) · [Instalación](docs/instalacion.md) · [Reportar un problema](https://github.com/notnomoro/plano/issues) · [Web](https://notnomoro.github.io)
 
   <br>
 
-  <img src="docs/screenshots/popup-inicio.png" alt="Panel principal de Youtube Clean" width="360">
+  <img src="docs/screenshots/popup-inicio.png" alt="Panel principal de Plano" width="360">
 
 </div>
 
@@ -29,7 +29,7 @@
 
 ## Qué es
 
-Youtube Clean es el panel que le faltaba a YouTube: una sola extensión, sin cuenta y sin build, que quita lo que estorba y deja el video.
+Plano es el panel que le faltaba a YouTube: una sola extensión, sin cuenta y sin build, que quita lo que estorba y deja el video.
 
 No es un bloqueador de red. No toca otras pestañas. Entra en `youtube.com` al cargar la página, pone clases en `<html>` y, donde hace falta, adelanta el reproductor. Chromium y Firefox viven en dos carpetas porque el almacenamiento no se llama igual. El comportamiento es el mismo.
 
@@ -51,7 +51,7 @@ Si el objetivo es ver un video, esto es el camino corto. Si quieres el detalle d
 ## Qué hace
 
 - **Salta el anuncio del reproductor**, esconde los de la página y cierra el aviso de YouTube que bloquea el reproductor tras detectar un bloqueador.
-- **Descarga el video** con un botón en el reproductor, cuando YouTube entrega un archivo directo. La idea viene de [Super Video Downloader](https://github.com/alexch33/super-video-downloader); el código es propio.
+- **Guarda el video** con un botón en el reproductor, cuando YouTube entrega un archivo directo.
 - **Salta patrocinios** con los tiempos de [SponsorBlock](https://github.com/ajayyy/SponsorBlock). El de pago viene encendido. Intro, créditos y el resto se eligen en el panel.
 - **Abre los Shorts como un video normal.** También puede esconder la pestaña y las tarjetas del inicio.
 - **Devuelve el contador de dislikes** en el video y en Shorts. La idea en Shorts es de [YouTube Shorts Dislike Returner](https://github.com/Kirakiller1547/Youtube-Shorts-Dislike-Returner-). El número lo da Return YouTube Dislike.
@@ -63,15 +63,15 @@ Si el objetivo es ver un video, esto es el camino corto. Si quieres el detalle d
 No hay que compilar nada.
 
 ```bash
-git clone https://github.com/notnomoro/youtube-clean.git
-cd youtube-clean
+git clone https://github.com/notnomoro/plano.git
+cd plano
 ```
 
 1. En Chrome, Edge, Brave u Opera, carga la carpeta `chrome/` como extensión descomprimida.
 2. En Firefox 121+, carga `firefox/manifest.json` desde `about:debugging`.
 3. Abre YouTube, o recarga la pestaña. Si la extensión ya estaba instalada, recárgala también: 1.2.0 pide acceso a `returnyoutubedislikeapi.com`.
 
-En [Releases](https://github.com/notnomoro/youtube-clean/releases) hay dos zip: `youtube-clean-chrome.zip` y `youtube-clean-firefox.zip`. El paso a paso está en [Instalación](docs/instalacion.md).
+En [Releases](https://github.com/notnomoro/plano/releases) hay dos zip: `plano-chrome.zip` y `plano-firefox.zip`. El paso a paso está en [Instalación](docs/instalacion.md).
 
 ```powershell
 ./scripts/package.ps1
@@ -92,7 +92,7 @@ Qué se guarda y qué sale del equipo: [Privacidad](docs/privacidad.md). Cómo e
 
 YouTube sigue teniendo el botón de dislike en un video normal, pero esconde el número. En Shorts ni siquiera pinta el botón.
 
-Youtube Clean escribe el conteo al lado. En un Short, si no hay botón, lo coloca junto al like. No vota. No inicia sesión. Solo lee.
+Plano escribe el conteo al lado. En un Short, si no hay botón, lo coloca junto al like. No vota. No inicia sesión. Solo lee.
 
 | | |
 |---|---|
@@ -106,7 +106,7 @@ Apagas el interruptor y la petición no se hace.
 
 ## Patrocinios
 
-Los tiempos los marca la gente en SponsorBlock. Youtube Clean los lee, no los envía.
+Los tiempos los marca la gente en SponsorBlock. Plano los lee, no los envía.
 
 Al abrir un video, con la protección encendida y algún interruptor de esa sección activo, la barra del reproductor muestra el tramo. Cuando la reproducción llega ahí, el video salta al final y aparece el nombre: Patrocinio, Intro, Créditos. Si el tramo es de silencio, el video sigue y solo se quita el audio.
 
@@ -127,7 +127,7 @@ La petición no manda el enlace. Manda los primeros 4 caracteres del SHA-256 del
 
 <div align="center">
 
-<img src="docs/screenshots/popup-inicio.png" alt="Panel de Youtube Clean, con anuncios y el inicio de patrocinios" width="360">
+<img src="docs/screenshots/popup-inicio.png" alt="Panel de Plano, con anuncios y marcas dentro del video" width="360">
 <br><sub><b>Panel</b> · protección, anuncios y patrocinios</sub>
 
 <br><br>
@@ -157,7 +157,6 @@ No salió de cero. Cada parte se apoya en alguien que ya hacía bien una cosa.
 | Proyecto | Qué aporta aquí |
 |---|---|
 | [YouTube Shorts Dislike Returner](https://github.com/Kirakiller1547/Youtube-Shorts-Dislike-Returner-) | Volver a mostrar el contador de dislikes en Shorts. Kirakiller1547. El código de este repo es propio. |
-| [Super Video Downloader](https://github.com/alexch33/super-video-downloader) | La idea del botón de descarga. Es una app de Android, GPL-3.0. Aquí no se copia: se guarda el archivo directo que el reproductor ya recibió. |
 | [Return YouTube Dislike](https://returnyoutubedislike.com) | El número. La API pública `returnyoutubedislikeapi.com`. |
 | [SponsorBlock](https://github.com/ajayyy/SponsorBlock) | Los tramos de patrocinio, intro, créditos y el resto. Los tiempos son de su base, CC BY-NC-SA 4.0, © Ajay Ramachandran. |
 | [Youtube-shorts-block](https://github.com/doma-itachi/Youtube-shorts-block) | Abrir los Shorts en el reproductor normal. MIT, © 2022 土間いたち. |
@@ -173,7 +172,7 @@ Hecho por [Ferrán Ortega](https://github.com/notnomoro).
 - [X](https://x.com/nomorooo) · [@nomorooo](https://x.com/nomorooo)
 - [Web](https://notnomoro.github.io)
 
-Si algo falla, abre un [issue](https://github.com/notnomoro/youtube-clean/issues) y di el navegador y qué estabas viendo. Si vas a tocar el código, mira [Contribuir](CONTRIBUTING.md).
+Si algo falla, abre un [issue](https://github.com/notnomoro/plano/issues) y di el navegador y qué estabas viendo. Si vas a tocar el código, mira [Contribuir](CONTRIBUTING.md).
 
 ## Licencia
 

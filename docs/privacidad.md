@@ -1,6 +1,6 @@
 # Privacidad
 
-Youtube Clean no tiene cuenta, no tiene servidor propio y no tiene analítica.
+Plano no tiene cuenta, no tiene servidor propio y no tiene analítica.
 
 ## Qué se guarda
 

@@ -35,29 +35,29 @@ const GROUPS = {
     ads: {
         title: "Anuncios",
         options: [
-            ["ads.blockVideo", "Saltar los del video", "Silencia el anuncio y lo salta"],
-            ["ads.hidePage", "Quitar los de la página", "Banners y anuncios del feed"],
+            ["ads.blockVideo", "Quitar el anuncio del video", "Lo salta en cuanto empieza"],
+            ["ads.hidePage", "Quitar anuncios de la página", "Banners y publicidad entre los videos"],
         ],
     },
     sponsor: {
-        title: "Patrocinios",
+        title: "Marcas dentro del video",
         options: [
-            ["sponsor.sponsor", "Patrocinadores", "Menciones de pago"],
-            ["sponsor.selfpromo", "Autopromo", "Promociona otro video suyo"],
-            ["sponsor.interaction", "Avisos", "Like, suscríbete, campanita"],
-            ["sponsor.intro", "Intros", ""],
-            ["sponsor.outro", "Créditos", ""],
-            ["sponsor.preview", "Resúmenes", ""],
-            ["sponsor.filler", "Relleno", "Pausas y tomas repetidas"],
-            ["sponsor.music_offtopic", "Música ajena", "Un tema que no es el video"],
+            ["sponsor.sponsor", "Saltar la publicidad del creador", "Cuando recomienda un producto de pago"],
+            ["sponsor.selfpromo", "Saltar la promo de otro video", "Cuando pide que veas otro video suyo"],
+            ["sponsor.interaction", "Saltar el pedido de like", "Suscríbete, like y campanita"],
+            ["sponsor.intro", "Saltar la introducción", "La entrada antes del tema"],
+            ["sponsor.outro", "Saltar la despedida", "Créditos y cierre del video"],
+            ["sponsor.preview", "Saltar el resumen", "El adelanto de lo que vas a ver"],
+            ["sponsor.filler", "Saltar el relleno", "Pausas y partes que no aportan"],
+            ["sponsor.music_offtopic", "Saltar música que no es del video", "Un tema de fondo ajeno al contenido"],
         ],
     },
     shorts: {
         title: "Shorts",
         options: [
-            ["shorts.redirect", "Abrirlos como un video", ""],
-            ["shorts.hideFeed", "Esconderlos del inicio", ""],
-            ["shorts.hideTab", "Esconder la pestaña", ""],
+            ["shorts.redirect", "Abrirlos como un video normal", "Sale del formato vertical"],
+            ["shorts.hideFeed", "Ocultarlos en la portada", "No aparecen entre los videos del inicio"],
+            ["shorts.hideTab", "Quitar la pestaña Shorts", "La esconde del menú de YouTube"],
         ],
     },
     focus: {
@@ -65,47 +65,47 @@ const GROUPS = {
         segments: [
             {
                 id: "inicio",
-                label: "Inicio",
+                label: "Portada",
                 options: [
-                    ["focus.hideFeed", "Inicio", ""],
-                    ["focus.hideRecommended", "Recomendados", ""],
-                    ["focus.hideTrending", "Tendencias", ""],
-                    ["focus.hideSubBar", "Suscripciones", ""],
-                    ["focus.hideNotificationBell", "Campana", ""],
+                    ["focus.hideFeed", "Ocultar la portada", "La página de inicio queda vacía"],
+                    ["focus.hideRecommended", "Ocultar recomendados", "Las filas de videos sugeridos"],
+                    ["focus.hideTrending", "Ocultar Tendencias", "El acceso del menú"],
+                    ["focus.hideSubBar", "Ocultar suscripciones", "La lista de canales a los que sigues"],
+                    ["focus.hideNotificationBell", "Ocultar notificaciones", "La campana y el número del título"],
                 ],
             },
             {
                 id: "video",
-                label: "Video",
+                label: "Al ver",
                 options: [
-                    ["focus.hideRelated", "Relacionados", ""],
-                    ["focus.hideComments", "Comentarios", ""],
-                    ["focus.hideLiveChat", "Chat", ""],
-                    ["focus.hideMerch", "Tienda", ""],
-                    ["focus.disableAutoplay", "Sin reproducción automática", ""],
-                    ["focus.disablePlaylists", "Sin listas", ""],
+                    ["focus.hideRelated", "Ocultar videos sugeridos", "Los que salen al terminar y encima del video"],
+                    ["focus.hideComments", "Ocultar comentarios", ""],
+                    ["focus.hideLiveChat", "Ocultar el chat del directo", ""],
+                    ["focus.hideMerch", "Ocultar la tienda", "Productos del canal debajo del video"],
+                    ["focus.disableAutoplay", "No pasar solo al siguiente", "El video se detiene al terminar"],
+                    ["focus.disablePlaylists", "No seguir una lista", "Abre el video suelto, sin la cola"],
                 ],
             },
             {
                 id: "menu",
                 label: "Menú",
                 options: [
-                    ["focus.hideSidebar", "Barra de al lado", ""],
-                    ["focus.hideNonLists", "Solo la biblioteca", ""],
+                    ["focus.hideSidebar", "Ocultar la columna de la derecha", "Los videos de al lado, al ver uno"],
+                    ["focus.hideNonLists", "Dejar solo tu biblioteca", "Quita el resto del menú lateral"],
                 ],
             },
         ],
     },
     dislikes: {
-        title: "Dislikes",
+        title: "No me gusta",
         options: [
-            ["dislikes.show", "Mostrar el contador", "En el video y en Shorts"],
+            ["dislikes.show", "Mostrar cuántos dislikes hay", "YouTube esconde el número. Aquí vuelve a verse."],
         ],
     },
     download: {
-        title: "Descargar",
+        title: "Guardar video",
         options: [
-            ["download.button", "Botón en el reproductor", "Guarda el archivo que YouTube ya cargó"],
+            ["download.button", "Mostrar el botón Guardar", "Baja una copia del video a tu equipo"],
         ],
     },
 };
@@ -173,28 +173,28 @@ function activePreset() {
 }
 
 function statusLine() {
-    if (!state.active) return "Pausado en este navegador.";
+    if (!state.active) return "Pausado. YouTube se ve como siempre.";
     const preset = activePreset();
-    if (preset === "todo") return "Todo cortado.";
-    if (preset === "enfoque") return "Modo enfoque.";
-    if (preset === "basico") return "YouTube, solo el video.";
-    return "Ajuste personalizado.";
+    if (preset === "todo") return "Todas las opciones están activas.";
+    if (preset === "enfoque") return "También oculta lo que distrae alrededor.";
+    if (preset === "basico") return "Quita anuncios, marcas y Shorts.";
+    return "Tienes una combinación propia.";
 }
 
 function groupNote(id) {
     const options = allOptions(id);
     const on = options.filter(([path]) => readPath(state, path));
     if (!on.length) return "Apagado";
-    if (id === "ads" && state.ads.blockVideo && state.ads.hidePage) return "Fuera del video y de la página";
-    if (id === "sponsor" && on.length === 1 && state.sponsor.sponsor) return "Solo menciones de pago";
-    if (id === "shorts" && state.shorts.redirect) return "Se abren como un video normal";
-    if (id === "dislikes" && state.dislikes.show) return "Visible en el video y en Shorts";
-    if (id === "download" && state.download.button) return "Botón en el reproductor";
+    if (id === "ads" && state.ads.blockVideo && state.ads.hidePage) return "Los quita del video y de la página";
+    if (id === "sponsor" && on.length === 1 && state.sponsor.sponsor) return "Salta cuando promocionan un producto";
+    if (id === "shorts" && state.shorts.redirect) return "Los abre como un video normal";
+    if (id === "dislikes" && state.dislikes.show) return "Muestra el número de no me gusta";
+    if (id === "download" && state.download.button) return "Puedes guardar el video en tu equipo";
     if (id === "focus" && state.focus.hideRelated && state.focus.disableAutoplay && !state.focus.hideFeed) {
-        return "Relacionados y sin autoplay";
+        return "Oculta sugeridos y no pasa solo al siguiente";
     }
-    if (on.length === options.length) return "Todo encendido";
-    return `${on.length} de ${options.length}`;
+    if (on.length === options.length) return "Todo activado";
+    return `${on.length} de ${options.length} activas`;
 }
 
 let openGroup = "";
@@ -308,7 +308,7 @@ function renderCredits() {
     const block = document.createElement("div");
     block.innerHTML = `
         <p class="prose">El contador en Shorts sigue la idea de <a href="https://github.com/Kirakiller1547/Youtube-Shorts-Dislike-Returner-" target="_blank" rel="noreferrer">YouTube Shorts Dislike Returner</a>, de Kirakiller1547. El número lo da <a href="https://returnyoutubedislike.com" target="_blank" rel="noreferrer">Return YouTube Dislike</a>.</p>
-        <p class="prose">Los patrocinios salen de <a href="https://github.com/ajayyy/SponsorBlock" target="_blank" rel="noreferrer">SponsorBlock</a>. La descarga es propia: <a href="https://github.com/alexch33/super-video-downloader" target="_blank" rel="noreferrer">Super Video Downloader</a> es una app de Android y no se copia aquí.</p>
+        <p class="prose">Cuando el creador promociona una marca, los tiempos salen de <a href="https://github.com/ajayyy/SponsorBlock" target="_blank" rel="noreferrer">SponsorBlock</a>.</p>
         <nav class="socials" aria-label="Redes">
             <a href="https://github.com/notnomoro" target="_blank" rel="noreferrer">GitHub</a>
             <a href="https://www.youtube.com/@notnomoro" target="_blank" rel="noreferrer">YouTube</a>

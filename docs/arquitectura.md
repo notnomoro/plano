@@ -1,6 +1,6 @@
 # Arquitectura
 
-Youtube Clean es una extensión Manifest V3 sin build. Hay dos copias, `chrome/` y `firefox/`, porque el almacenamiento no se llama igual. El resto del comportamiento es el mismo.
+Plano es una extensión Manifest V3 sin build. Hay dos copias, `chrome/` y `firefox/`, porque el almacenamiento no se llama igual. El resto del comportamiento es el mismo.
 
 ```
 chrome/ o firefox/

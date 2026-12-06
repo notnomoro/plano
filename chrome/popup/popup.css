@@ -59,6 +59,20 @@ a:focus-visible {
     gap: 12px;
 }
 
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.logo {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
 .brand h1,
 .detail-top h2 {
     margin: 0;
@@ -112,6 +126,7 @@ a:focus-visible {
 
 .modes {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     margin-top: 16px;
 }

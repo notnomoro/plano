@@ -1,6 +1,6 @@
 # Contribuir
 
-Youtube Clean se mantiene en este repositorio. Los cambios pequeños y los informes claros ayudan más que un parche enorme sin contexto.
+Plano se mantiene en este repositorio. Los cambios pequeños y los informes claros ayudan más que un parche enorme sin contexto.
 
 ## Antes de abrir un issue
 
@@ -8,7 +8,7 @@ Youtube Clean se mantiene en este repositorio. Los cambios pequeños y los infor
 - Recarga la pestaña de YouTube. La extensión se aplica al cargar la página y en cada navegación interna.
 - Indica el navegador y su versión, y si usaste la carpeta `chrome/` o `firefox/`.
 
-Usa las plantillas de [issues](https://github.com/notnomoro/youtube-clean/issues/new/choose): error o idea.
+Usa las plantillas de [issues](https://github.com/notnomoro/plano/issues/new/choose): error o idea.
 
 ## Cambios de código
 

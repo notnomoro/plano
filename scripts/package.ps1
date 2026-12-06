@@ -15,6 +15,6 @@ function Pack-Extension($folder, $zipName) {
     }
 }
 
-Pack-Extension "chrome" "youtube-clean-chrome.zip"
-Pack-Extension "firefox" "youtube-clean-firefox.zip"
+Pack-Extension "chrome" "plano-chrome.zip"
+Pack-Extension "firefox" "plano-firefox.zip"
 Write-Host "Paquetes en $dist"

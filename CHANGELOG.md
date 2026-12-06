@@ -5,12 +5,12 @@
 ### Cambiado
 
 - El panel de Chrome y Firefox pasa al diseño Plano: fondo oscuro, interruptores y modos Básico, Enfoque y Todo. El icono es el triángulo de play sobre negro.
-- El nombre de la extensión es Plano. El repositorio sigue siendo `youtube-clean`.
+- El nombre de la extensión y del repositorio es Plano.
 
 ### Añadido
 
 - Se cierra el aviso de YouTube que bloquea el reproductor cuando detecta un bloqueador, y se limpian los anuncios que llegan en la respuesta del reproductor.
-- **Descargar**: un botón en el reproductor guarda el archivo directo del video. Inspirado en [Super Video Downloader](https://github.com/alexch33/super-video-downloader), sin copiar su código.
+- **Guardar video**: un botón en el reproductor guarda el archivo directo del video.
 
 ## [1.2.0] - 2026-12-06
 
@@ -53,7 +53,7 @@ Primera versión que se puede instalar.
 - **Dos carpetas**: `chrome/` para Chrome, Edge, Brave y Opera, y `firefox/` para Firefox 121 o posterior. Hacen lo mismo; cambia la API con la que guardan los ajustes.
 - **Notas** en `docs/`: instalación, qué hace cada interruptor, cómo está armada y qué datos toca.
 
-[1.1.2]: https://github.com/notnomoro/youtube-clean/releases/tag/v1.1.2
-[1.1.1]: https://github.com/notnomoro/youtube-clean/releases/tag/v1.1.1
-[1.1.0]: https://github.com/notnomoro/youtube-clean/releases/tag/v1.1.0
-[1.0.0]: https://github.com/notnomoro/youtube-clean/releases/tag/v1.0.0
+[1.1.2]: https://github.com/notnomoro/plano/releases/tag/v1.1.2
+[1.1.1]: https://github.com/notnomoro/plano/releases/tag/v1.1.1
+[1.1.0]: https://github.com/notnomoro/plano/releases/tag/v1.1.0
+[1.0.0]: https://github.com/notnomoro/plano/releases/tag/v1.0.0
