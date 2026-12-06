@@ -61,6 +61,14 @@ Con **Mostrar el contador** encendido, el content script lee el id de la URL y e
 
 Esa pieza en Shorts sigue a [YouTube Shorts Dislike Returner](https://github.com/Kirakiller1547/Youtube-Shorts-Dislike-Returner-), de Kirakiller1547. El conteo es de Return YouTube Dislike. El código de esta extensión no copia ese userscript.
 
+## Descargar
+
+Con el botón encendido, en `/watch` aparece **Descargar**. Al pulsarlo se lee la respuesta del reproductor y, si hay un formato con audio y video en una sola URL de `googlevideo.com`, el navegador lo guarda. No se sube el archivo a ningún servidor de este proyecto.
+
+## El aviso del bloqueador
+
+Un script en la página vacía `adPlacements` de la respuesta del reproductor y, si el texto del bloqueo menciona un bloqueador de anuncios, deja el video en estado reproducible. El content script quita el cartel y el fondo oscuro, y reanuda el video si no hay un anuncio en curso.
+
 ## Fuentes
 
 El panel usa tres familias, incluidas en `fonts/` y bajo la [SIL Open Font License 1.1](https://openfontlicense.org/):

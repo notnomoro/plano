@@ -64,3 +64,17 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         .catch(() => sendResponse({ ok: false, dislikes: null }));
     return true;
 });
+
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (!message || message.type !== "yc-download") return;
+    const url = typeof message.url === "string" ? message.url : "";
+    const filename = typeof message.filename === "string" ? message.filename : "video.mp4";
+    if (!/^https:\/\/([a-z0-9-]+\.)?googlevideo\.com\//i.test(url)) {
+        sendResponse({ ok: false });
+        return;
+    }
+    chrome.downloads.download({ url, filename, saveAs: true }, () => {
+        sendResponse({ ok: !chrome.runtime.lastError });
+    });
+    return true;
+});

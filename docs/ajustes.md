@@ -56,6 +56,18 @@ Si la redirección está apagada y sigues dentro de un Short, aparece un botón 
 
 La idea de volver a mostrar ese número en Shorts viene de [YouTube Shorts Dislike Returner](https://github.com/Kirakiller1547/Youtube-Shorts-Dislike-Returner-), de Kirakiller1547. El conteo lo publica [Return YouTube Dislike](https://returnyoutubedislike.com). Con el interruptor encendido, la extensión manda el id completo del video a `returnyoutubedislikeapi.com`. Apagado, esa petición no se hace. El detalle está en [Privacidad](privacidad.md).
 
+## Descargar
+
+| Ajuste | Por defecto | Qué hace |
+|---|---|---|
+| Botón en el reproductor | Encendido | Añade **Descargar** junto a los botones del video. Guarda el archivo directo que YouTube ya entregó al reproductor, con audio y video juntos. |
+
+Si el video solo llega partido en pistas separadas, el botón avisa «Sin archivo directo» y no guarda nada. El archivo se queda en tu equipo. La idea sale de [Super Video Downloader](https://github.com/alexch33/super-video-downloader), una app de Android. El código de Plano es propio.
+
+## El aviso del bloqueador
+
+YouTube puede mostrar «El reproductor de vídeo se bloqueará después de 3 vídeos» cuando nota que se saltan anuncios. Con **Saltar los del video** encendido, Plano quita ese aviso y sigue el video. También vacía los anuncios que vienen en la respuesta del reproductor antes de pintarlos.
+
 ## Enfoque · Inicio
 
 | Ajuste | Por defecto | Qué hace |

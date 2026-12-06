@@ -43,6 +43,9 @@ const YOUTUBE_CLEAN_DEFAULTS = {
     dislikes: {
         show: true,
     },
+    download: {
+        button: true,
+    },
 };
 
 function youtubeCleanMerge(base, extra) {

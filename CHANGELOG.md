@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.3.0] - 2026-12-06
+
+### Cambiado
+
+- El panel de Chrome y Firefox pasa al diseño Plano: fondo oscuro, interruptores y modos Básico, Enfoque y Todo. El icono es el triángulo de play sobre negro.
+- El nombre de la extensión es Plano. El repositorio sigue siendo `youtube-clean`.
+
+### Añadido
+
+- Se cierra el aviso de YouTube que bloquea el reproductor cuando detecta un bloqueador, y se limpian los anuncios que llegan en la respuesta del reproductor.
+- **Descargar**: un botón en el reproductor guarda el archivo directo del video. Inspirado en [Super Video Downloader](https://github.com/alexch33/super-video-downloader), sin copiar su código.
+
 ## [1.2.0] - 2026-12-06
 
 ### Añadido

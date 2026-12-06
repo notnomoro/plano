@@ -1,4 +1,62 @@
 let settings = youtubeCleanMerge(YOUTUBE_CLEAN_DEFAULTS, null);
+
+function installPlayerCleaner() {
+    if (document.documentElement.dataset.ycCleaner) return;
+    document.documentElement.dataset.ycCleaner = "1";
+    const script = document.createElement("script");
+    script.textContent = `(() => {
+        const wall = /ad blocker|ads blocker|bloqueador de anuncios|block ads/i;
+        const strip = (data) => {
+            if (!data || typeof data !== "object") return data;
+            data.adPlacements = [];
+            data.playerAds = [];
+            data.adSlots = [];
+            const status = data.playabilityStatus;
+            const reason = status ? JSON.stringify(status) : "";
+            if (status && wall.test(reason)) {
+                status.status = "OK";
+                delete status.errorScreen;
+                delete status.messages;
+                delete status.desktopLegacyAgeGateReason;
+            }
+            return data;
+        };
+        let current = window.ytInitialPlayerResponse;
+        if (current) strip(current);
+        try {
+            Object.defineProperty(window, "ytInitialPlayerResponse", {
+                configurable: true,
+                get() { return current; },
+                set(value) { current = strip(value); },
+            });
+        } catch (error) {}
+        const original = window.fetch;
+        if (typeof original !== "function") return;
+        window.fetch = async function (...args) {
+            const response = await original.apply(this, args);
+            const raw = args[0] && args[0].url ? args[0].url : args[0];
+            if (!String(raw || "").includes("/youtubei/v1/player")) return response;
+            try {
+                const data = await response.clone().json();
+                strip(data);
+                const headers = new Headers(response.headers);
+                headers.delete("content-encoding");
+                headers.delete("content-length");
+                return new Response(JSON.stringify(data), {
+                    status: response.status,
+                    statusText: response.statusText,
+                    headers,
+                });
+            } catch (error) {
+                return response;
+            }
+        };
+    })();`;
+    document.documentElement.appendChild(script);
+    script.remove();
+}
+
+installPlayerCleaner();
 let observer = null;
 let adTimer = null;
 let autoplayTimers = [];
@@ -185,6 +243,7 @@ function scanPage() {
     ensureRegularButton();
     syncSponsor();
     syncDislikes();
+    syncDownload();
 }
 
 function syncObserver() {
@@ -196,7 +255,8 @@ function syncObserver() {
                 settings.focus.disablePlaylists ||
                 !settings.shorts.redirect ||
                 settings.focus.hideNotificationBell ||
-                settings.dislikes.show));
+                settings.dislikes?.show ||
+                settings.download?.button));
     if (!needed) {
         if (observer) {
             observer.disconnect();
@@ -227,8 +287,28 @@ function restoreVideo(video) {
     adPlayback = null;
 }
 
+function dismissAdWall() {
+    if (!(settings.active && settings.ads.blockVideo)) return;
+    const wall = /bloqueador de anuncios|ad blocker|ads blocker|allow ads|permitir anuncios/i;
+    document.querySelectorAll("ytd-enforcement-message-view-model, ytd-popup-container").forEach((node) => {
+        const text = node.innerText || "";
+        if (!node.matches("ytd-enforcement-message-view-model") && !wall.test(text)) return;
+        const container = node.closest("ytd-popup-container") || node;
+        container.remove();
+    });
+    if (!document.querySelector("ytd-popup-container")) {
+        document.querySelectorAll("tp-yt-iron-overlay-backdrop").forEach((node) => node.remove());
+        document.documentElement.style.overflow = "";
+        document.body.style.overflow = "";
+    }
+    const video = document.querySelector("#movie_player video, video.html5-main-video");
+    const ad = document.querySelector(".ad-showing, .ad-interrupting");
+    if (video && video.paused && !ad) video.play().catch(() => {});
+}
+
 function skipVideoAd() {
     if (!(settings.active && settings.ads.blockVideo)) return;
+    dismissAdWall();
     const video = document.querySelector("video");
     const ad = document.querySelector(".ad-showing");
     if (!ad) {
@@ -746,6 +826,61 @@ function syncDislikes() {
         dislikeCache.set(videoId, response.dislikes);
         paintDislike(videoId, response.dislikes);
     });
+}
+
+function bestDirectFormat(response) {
+    const formats = response?.streamingData?.formats;
+    if (!Array.isArray(formats)) return null;
+    const ready = formats.filter((item) => {
+        const mime = item?.mimeType || "";
+        return item.url && mime.includes("video") && mime.includes("audio");
+    });
+    ready.sort((left, right) => (right.height || 0) - (left.height || 0));
+    return ready[0] || null;
+}
+
+function syncDownload() {
+    const current = document.querySelector(".yc-download");
+    const enabled = Boolean(settings.active && settings.download && settings.download.button);
+    const videoId = currentVideoId();
+    if (!enabled || location.pathname !== "/watch" || !videoId) {
+        if (current) current.remove();
+        return;
+    }
+    const bar = document.querySelector("#top-level-buttons-computed, #actions-inner #top-level-buttons-computed");
+    if (!bar) return;
+    if (current && current.dataset.videoId === videoId && bar.contains(current)) return;
+    if (current) current.remove();
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "yc-download";
+    button.dataset.videoId = videoId;
+    button.textContent = "Descargar";
+    button.addEventListener("click", () => {
+        const player = document.getElementById("movie_player");
+        const response = player && typeof player.getPlayerResponse === "function"
+            ? player.getPlayerResponse()
+            : null;
+        const format = bestDirectFormat(response);
+        if (!format) {
+            button.textContent = "Sin archivo directo";
+            return;
+        }
+        const title = (document.title || "video")
+            .replace(/\s+-\s+YouTube$/, "")
+            .replace(/[\\/:*?"<>|]+/g, " ")
+            .trim()
+            .slice(0, 80) || "video";
+        const height = format.height ? ` ${format.height}p` : "";
+        chrome.runtime.sendMessage({
+            type: "yc-download",
+            url: format.url,
+            filename: `${title}${height}.mp4`,
+        }, (result) => {
+            button.textContent = result && result.ok ? "Descargando" : "No se pudo guardar";
+        });
+    });
+    bar.appendChild(button);
 }
 
 function apply() {

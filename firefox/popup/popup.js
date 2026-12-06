@@ -1,4 +1,3 @@
-/* Estado. La clave y la forma no cambian: youtubeClean en storage.sync. */
 let state = youtubeCleanMerge(YOUTUBE_CLEAN_DEFAULTS, null);
 
 const storage = {
@@ -8,10 +7,7 @@ const storage = {
             return youtubeCleanMerge(YOUTUBE_CLEAN_DEFAULTS, data[YOUTUBE_CLEAN_KEY]);
         }
         const raw = localStorage.getItem(YOUTUBE_CLEAN_KEY);
-        return youtubeCleanMerge(
-            YOUTUBE_CLEAN_DEFAULTS,
-            raw ? JSON.parse(raw) : null,
-        );
+        return youtubeCleanMerge(YOUTUBE_CLEAN_DEFAULTS, raw ? JSON.parse(raw) : null);
     },
     async save(next) {
         if (globalThis.chrome?.storage?.sync) {
@@ -23,7 +19,7 @@ const storage = {
 };
 
 function readPath(source, path) {
-    return path.split(".").reduce((current, key) => current[key], source);
+    return path.split(".").reduce((current, key) => current?.[key], source);
 }
 
 function writePath(source, path, value) {
@@ -35,223 +31,306 @@ function writePath(source, path, value) {
     current[keys[keys.length - 1]] = value;
 }
 
-const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const GROUPS = {
+    ads: {
+        title: "Anuncios",
+        options: [
+            ["ads.blockVideo", "Saltar los del video", "Silencia el anuncio y lo salta"],
+            ["ads.hidePage", "Quitar los de la página", "Banners y anuncios del feed"],
+        ],
+    },
+    sponsor: {
+        title: "Patrocinios",
+        options: [
+            ["sponsor.sponsor", "Patrocinadores", "Menciones de pago"],
+            ["sponsor.selfpromo", "Autopromo", "Promociona otro video suyo"],
+            ["sponsor.interaction", "Avisos", "Like, suscríbete, campanita"],
+            ["sponsor.intro", "Intros", ""],
+            ["sponsor.outro", "Créditos", ""],
+            ["sponsor.preview", "Resúmenes", ""],
+            ["sponsor.filler", "Relleno", "Pausas y tomas repetidas"],
+            ["sponsor.music_offtopic", "Música ajena", "Un tema que no es el video"],
+        ],
+    },
+    shorts: {
+        title: "Shorts",
+        options: [
+            ["shorts.redirect", "Abrirlos como un video", ""],
+            ["shorts.hideFeed", "Esconderlos del inicio", ""],
+            ["shorts.hideTab", "Esconder la pestaña", ""],
+        ],
+    },
+    focus: {
+        title: "Distracciones",
+        segments: [
+            {
+                id: "inicio",
+                label: "Inicio",
+                options: [
+                    ["focus.hideFeed", "Inicio", ""],
+                    ["focus.hideRecommended", "Recomendados", ""],
+                    ["focus.hideTrending", "Tendencias", ""],
+                    ["focus.hideSubBar", "Suscripciones", ""],
+                    ["focus.hideNotificationBell", "Campana", ""],
+                ],
+            },
+            {
+                id: "video",
+                label: "Video",
+                options: [
+                    ["focus.hideRelated", "Relacionados", ""],
+                    ["focus.hideComments", "Comentarios", ""],
+                    ["focus.hideLiveChat", "Chat", ""],
+                    ["focus.hideMerch", "Tienda", ""],
+                    ["focus.disableAutoplay", "Sin reproducción automática", ""],
+                    ["focus.disablePlaylists", "Sin listas", ""],
+                ],
+            },
+            {
+                id: "menu",
+                label: "Menú",
+                options: [
+                    ["focus.hideSidebar", "Barra de al lado", ""],
+                    ["focus.hideNonLists", "Solo la biblioteca", ""],
+                ],
+            },
+        ],
+    },
+    dislikes: {
+        title: "Dislikes",
+        options: [
+            ["dislikes.show", "Mostrar el contador", "En el video y en Shorts"],
+        ],
+    },
+    download: {
+        title: "Descargar",
+        options: [
+            ["download.button", "Botón en el reproductor", "Guarda el archivo que YouTube ya cargó"],
+        ],
+    },
+};
 
-/* Pintado de los switches. Los data-option siguen igual. */
+const RECOMMENDED = {
+    ads: ["ads.blockVideo", "ads.hidePage"],
+    sponsor: ["sponsor.sponsor"],
+    shorts: ["shorts.redirect", "shorts.hideFeed"],
+    focus: ["focus.hideRelated", "focus.disableAutoplay"],
+    dislikes: ["dislikes.show"],
+    download: ["download.button"],
+};
+
+function groupOptions(id, segmentId) {
+    const group = GROUPS[id];
+    if (!group.segments) return group.options;
+    const segment = group.segments.find((item) => item.id === segmentId) || group.segments[0];
+    return segment.options;
+}
+
+function allOptions(id) {
+    const group = GROUPS[id];
+    if (!group.segments) return group.options;
+    return group.segments.flatMap((segment) => segment.options);
+}
+
+function cloneDefaults() {
+    return youtubeCleanMerge(YOUTUBE_CLEAN_DEFAULTS, null);
+}
+
+function setAll(target, value) {
+    for (const group of Object.values(GROUPS)) {
+        const options = group.segments
+            ? group.segments.flatMap((segment) => segment.options)
+            : group.options;
+        options.forEach(([path]) => writePath(target, path, value));
+    }
+}
+
+function presetState(name) {
+    const next = cloneDefaults();
+    next.active = true;
+    if (name === "enfoque") {
+        next.focus.hideFeed = true;
+        next.focus.hideRecommended = true;
+        next.focus.hideTrending = true;
+        next.focus.hideComments = true;
+        next.focus.hideLiveChat = true;
+        next.focus.hideMerch = true;
+    }
+    if (name === "todo") setAll(next, true);
+    return next;
+}
+
+function sameSettings(left, right) {
+    return JSON.stringify(left) === JSON.stringify(right);
+}
+
+function activePreset() {
+    if (!state.active) return "";
+    if (sameSettings(state, presetState("todo"))) return "todo";
+    if (sameSettings(state, presetState("enfoque"))) return "enfoque";
+    if (sameSettings(state, presetState("basico"))) return "basico";
+    return "";
+}
+
+function statusLine() {
+    if (!state.active) return "Pausado en este navegador.";
+    const preset = activePreset();
+    if (preset === "todo") return "Todo cortado.";
+    if (preset === "enfoque") return "Modo enfoque.";
+    if (preset === "basico") return "YouTube, solo el video.";
+    return "Ajuste personalizado.";
+}
+
+function groupNote(id) {
+    const options = allOptions(id);
+    const on = options.filter(([path]) => readPath(state, path));
+    if (!on.length) return "Apagado";
+    if (id === "ads" && state.ads.blockVideo && state.ads.hidePage) return "Fuera del video y de la página";
+    if (id === "sponsor" && on.length === 1 && state.sponsor.sponsor) return "Solo menciones de pago";
+    if (id === "shorts" && state.shorts.redirect) return "Se abren como un video normal";
+    if (id === "dislikes" && state.dislikes.show) return "Visible en el video y en Shorts";
+    if (id === "download" && state.download.button) return "Botón en el reproductor";
+    if (id === "focus" && state.focus.hideRelated && state.focus.disableAutoplay && !state.focus.hideFeed) {
+        return "Relacionados y sin autoplay";
+    }
+    if (on.length === options.length) return "Todo encendido";
+    return `${on.length} de ${options.length}`;
+}
+
+let openGroup = "";
+let openSegment = "video";
+
 function paintSwitch(button, enabled) {
     button.setAttribute("aria-checked", String(enabled));
 }
 
-function ignite(button) {
-    if (motion.matches) return;
-    const mark = button.querySelector(".mark");
-    if (!mark) return;
-    mark.classList.remove("is-igniting");
-    void mark.offsetWidth;
-    mark.classList.add("is-igniting");
+function renderHome() {
+    document.querySelector(".popup").classList.toggle("is-off", !state.active);
+    paintSwitch(document.querySelector("[data-toggle='active']"), state.active);
+    document.querySelector("[data-toggle='active']").setAttribute(
+        "aria-label",
+        state.active ? "Plano encendido" : "Plano apagado",
+    );
+    document.getElementById("status").textContent = statusLine();
+    const preset = activePreset();
+    document.querySelectorAll("[data-preset]").forEach((button) => {
+        button.classList.toggle("is-on", button.dataset.preset === preset);
+    });
+    const rows = document.getElementById("rows");
+    rows.replaceChildren();
+    Object.entries(GROUPS).forEach(([id, group]) => {
+        const row = document.createElement("div");
+        row.className = "row dim";
+        const open = document.createElement("button");
+        open.type = "button";
+        open.className = "copy";
+        open.dataset.open = id;
+        open.innerHTML = `<span class="title"></span><span class="note"></span>`;
+        open.querySelector(".title").textContent = group.title;
+        open.querySelector(".note").textContent = groupNote(id);
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "switch";
+        toggle.dataset.group = id;
+        toggle.setAttribute("role", "switch");
+        toggle.setAttribute("aria-label", group.title);
+        paintSwitch(toggle, allOptions(id).some(([path]) => readPath(state, path)));
+        const chevron = document.createElement("button");
+        chevron.type = "button";
+        chevron.className = "chevron";
+        chevron.dataset.open = id;
+        chevron.textContent = "›";
+        chevron.setAttribute("aria-label", `Abrir ${group.title}`);
+        row.append(open, toggle, chevron);
+        rows.append(row);
+    });
+}
+
+function renderOptions(options) {
+    const list = document.getElementById("detail-list");
+    list.replaceChildren();
+    options.forEach(([path, title, note]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "option";
+        button.dataset.option = path;
+        button.setAttribute("role", "switch");
+        paintSwitch(button, Boolean(readPath(state, path)));
+        const copy = document.createElement("span");
+        copy.className = "copy";
+        const label = document.createElement("span");
+        label.className = "title";
+        label.textContent = title;
+        copy.append(label);
+        if (note) {
+            const sub = document.createElement("span");
+            sub.className = "note";
+            sub.textContent = note;
+            copy.append(sub);
+        }
+        const mark = document.createElement("span");
+        mark.className = "switch";
+        mark.setAttribute("aria-hidden", "true");
+        button.append(copy, mark);
+        list.append(button);
+    });
+}
+
+function renderDetail() {
+    const group = GROUPS[openGroup];
+    document.getElementById("detail-title").textContent = group.title;
+    const segments = document.getElementById("segments");
+    if (group.segments) {
+        segments.hidden = false;
+        segments.replaceChildren();
+        group.segments.forEach((segment) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "segment";
+            button.dataset.segment = segment.id;
+            button.textContent = segment.label;
+            button.classList.toggle("is-on", segment.id === openSegment);
+            segments.append(button);
+        });
+        renderOptions(groupOptions(openGroup, openSegment));
+        return;
+    }
+    segments.hidden = true;
+    segments.replaceChildren();
+    renderOptions(group.options);
+}
+
+function renderCredits() {
+    document.getElementById("detail-title").textContent = "Créditos";
+    document.getElementById("segments").hidden = true;
+    const list = document.getElementById("detail-list");
+    list.replaceChildren();
+    const block = document.createElement("div");
+    block.innerHTML = `
+        <p class="prose">El contador en Shorts sigue la idea de <a href="https://github.com/Kirakiller1547/Youtube-Shorts-Dislike-Returner-" target="_blank" rel="noreferrer">YouTube Shorts Dislike Returner</a>, de Kirakiller1547. El número lo da <a href="https://returnyoutubedislike.com" target="_blank" rel="noreferrer">Return YouTube Dislike</a>.</p>
+        <p class="prose">Los patrocinios salen de <a href="https://github.com/ajayyy/SponsorBlock" target="_blank" rel="noreferrer">SponsorBlock</a>. La descarga es propia: <a href="https://github.com/alexch33/super-video-downloader" target="_blank" rel="noreferrer">Super Video Downloader</a> es una app de Android y no se copia aquí.</p>
+        <nav class="socials" aria-label="Redes">
+            <a href="https://github.com/notnomoro" target="_blank" rel="noreferrer">GitHub</a>
+            <a href="https://www.youtube.com/@notnomoro" target="_blank" rel="noreferrer">YouTube</a>
+            <a href="https://x.com/nomorooo" target="_blank" rel="noreferrer">X</a>
+            <a href="https://notnomoro.github.io" target="_blank" rel="noreferrer">Web</a>
+        </nav>
+    `;
+    list.append(block);
+}
+
+function show(screen) {
+    document.getElementById("home").hidden = screen !== "home";
+    document.getElementById("detail").hidden = screen !== "detail";
+    if (screen === "home") renderHome();
+    else if (openGroup === "credits") renderCredits();
+    else renderDetail();
 }
 
 function render() {
-    const screen = document.querySelector(".screen");
-    const protect = document.querySelector("[data-toggle='active']");
-    screen.classList.toggle("is-paused", !state.active);
-    protect.querySelector(".row-title").textContent = state.active ? "Encendido" : "Apagado";
-    protect.querySelector(".row-note").textContent = state.active
-        ? "// TODO LO DE ABAJO ESTÁ APLICADO"
-        : "// PAUSADO";
-    paintSwitch(protect, state.active);
-
-    document.querySelectorAll("[data-option]").forEach((row) => {
-        paintSwitch(row, Boolean(readPath(state, row.dataset.option)));
-    });
-
-    paintCounts();
-    paintRuler();
-    paintLine();
-    syncLoop();
-}
-
-function paintCounts() {
-    document.querySelectorAll(".group").forEach((group) => {
-        const rows = group.querySelectorAll("[data-option]");
-        let on = 0;
-        rows.forEach((row) => {
-            if (row.getAttribute("aria-checked") === "true") on += 1;
-        });
-        group.querySelector(".count").textContent = `${on}/${rows.length}`;
-    });
-}
-
-function paintRuler() {
-    const rows = [...document.querySelectorAll("[data-option]")];
-    const on = rows.filter((row) => row.getAttribute("aria-checked") === "true").length;
-    const ratio = rows.length ? on / rows.length : 0;
-    document.querySelector(".ruler-mark").style.left = `${ratio * 100}%`;
-}
-
-/* Diálogo. Diez líneas, la primera que encaja. */
-function lineFor(current) {
-    const rows = [...document.querySelectorAll("[data-option]")];
-    const on = rows.filter((row) => readPath(current, row.dataset.option)).length;
-    const shortsOff = !current.shorts.redirect && !current.shorts.hideTab && !current.shorts.hideFeed;
-    const adsOff = !current.ads.blockVideo && !current.ads.hidePage;
-    const homeQuiet = current.focus.hideFeed && current.focus.hideRecommended && current.focus.hideTrending;
-
-    if (!current.active) return "CORTE APAGADO. YOUTUBE GANA ESTA VEZ.";
-    if (on === rows.length) return "TODO CORTADO. AHORA SÍ, A VER ALGO.";
-    if (shortsOff) return "DEJASTE LOS SHORTS. TÚ SABRÁS.";
-    if (adsOff) return "LOS ANUNCIOS SIGUEN. ALLÁ TÚ.";
-    if (homeQuiet) return "EL INICIO QUEDÓ VACÍO. MEJOR.";
-    if (current.focus.hideComments && current.focus.hideLiveChat) return "SIN COMENTARIOS NI CHAT. SILENCIO.";
-    if (!current.focus.disableAutoplay) return "SE VA A REPRODUCIR SOLO. SI ESO QUIERES.";
-    if (current.focus.hideSidebar) return "LA BARRA DE AL LADO NO APARECE.";
-    if (on <= 3) return "CASI NADA PUESTO. YOUTUBE RESPIRA.";
-    if (current.sponsor && Object.values(current.sponsor).some(Boolean)) {
-        return "LOS TRAMOS DE SPONSORBLOCK SE SALTAN.";
-    }
-    return "CORTA LO QUE SOBRE. MIRA EL RESTO.";
-}
-
-let shownLine = "";
-let lineTimer = 0;
-let lineToken = 0;
-
-function paintLine() {
-    const text = lineFor(state);
-    const visual = document.querySelector(".dialogue-text");
-    const live = document.querySelector(".sr-only");
-    if (text === shownLine) return;
-    shownLine = text;
-    live.textContent = text;
-    window.clearInterval(lineTimer);
-    const token = ++lineToken;
-    if (motion.matches) {
-        visual.textContent = text;
-        return;
-    }
-    visual.textContent = "";
-    let index = 0;
-    lineTimer = window.setInterval(() => {
-        if (token !== lineToken) {
-            window.clearInterval(lineTimer);
-            return;
-        }
-        index += 1;
-        visual.textContent = text.slice(0, index);
-        if (index >= text.length) window.clearInterval(lineTimer);
-    }, 26);
-}
-
-/* Forma de onda */
-function buildWave() {
-    const host = document.querySelector(".wave");
-    const count = 42;
-    for (let index = 0; index < count; index += 1) {
-        const bar = document.createElement("i");
-        const height = 4 + Math.round(Math.abs(Math.sin(index * 0.55)) * 18);
-        bar.style.height = `${height}px`;
-        bar.style.animationDelay = `${index * 14}ms`;
-        host.appendChild(bar);
-    }
-    host.addEventListener("animationend", (event) => {
-        if (event.target === host.querySelector("i:last-child")) {
-            host.classList.remove("is-pulsing");
-        }
-    });
-}
-
-function pulseWave() {
-    if (motion.matches) return;
-    const host = document.querySelector(".wave");
-    host.classList.remove("is-pulsing");
-    void host.offsetWidth;
-    host.classList.add("is-pulsing");
-}
-
-/* Canvas: triángulo de puntos cortado por una línea */
-const canvas = document.querySelector(".hero-canvas");
-const ctx = canvas.getContext("2d", { alpha: true });
-let points = [];
-let viewW = 0;
-let viewH = 0;
-let raf = 0;
-let looping = false;
-let heldTime = 0;
-
-function layoutCanvas() {
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
-    const width = Math.max(1, Math.round(rect.width * dpr));
-    const height = Math.max(1, Math.round(rect.height * dpr));
-    if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
-    }
-    viewW = rect.width || canvas.clientWidth;
-    viewH = rect.height || canvas.clientHeight;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    buildPoints();
-}
-
-function buildPoints() {
-    points = [];
-    const step = 5;
-    const baseX = viewW * 0.16;
-    const tipX = viewW * 0.88;
-    const midY = viewH * 0.5;
-    const half = viewH * 0.42;
-    for (let y = step; y < viewH - 2; y += step) {
-        for (let x = step; x < viewW - 2; x += step) {
-            const across = (x - baseX) / (tipX - baseX);
-            if (across < 0 || across > 1) continue;
-            if (Math.abs(y - midY) <= half * (1 - across)) {
-                points.push({ x, y, side: y < midY ? -1 : 1 });
-            }
-        }
-    }
-}
-
-function drawCut(time) {
-    if (!viewW || !viewH) return;
-    ctx.clearRect(0, 0, viewW, viewH);
-    const split = motion.matches ? 1.2 : (Math.sin(time / 1300) * 0.5 + 0.5) * 3.4;
-    const midY = viewH * 0.5;
-    ctx.fillStyle = "#F2F2F2";
-    points.forEach((point) => {
-        ctx.fillRect(point.x, point.y + point.side * split, 2, 2);
-    });
-    ctx.fillStyle = "#FF2B2B";
-    ctx.fillRect(viewW * 0.08, midY, viewW * 0.84, 1);
-}
-
-function tick(now) {
-    heldTime = now;
-    drawCut(now);
-    if (looping) raf = requestAnimationFrame(tick);
-}
-
-function syncLoop() {
-    const run = !motion.matches && state.active && document.visibilityState === "visible";
-    if (run && !looping) {
-        looping = true;
-        raf = requestAnimationFrame(tick);
-        return;
-    }
-    if (!run && looping) {
-        looping = false;
-        cancelAnimationFrame(raf);
-    }
-    drawCut(motion.matches ? 0 : heldTime);
-}
-
-/* Secciones plegables. No tocan el storage. */
-function setGroup(group, open) {
-    const head = group.querySelector(".group-head");
-    const body = group.querySelector(".group-body");
-    head.setAttribute("aria-expanded", String(open));
-    group.classList.toggle("is-collapsed", !open);
-    if (open) body.removeAttribute("inert");
-    else body.setAttribute("inert", "");
+    if (document.getElementById("detail").hidden) renderHome();
+    else if (openGroup === "credits") renderCredits();
+    else renderDetail();
 }
 
 const ready = storage.load().then((loaded) => {
@@ -259,23 +338,27 @@ const ready = storage.load().then((loaded) => {
     render();
 });
 
-buildWave();
-layoutCanvas();
-new ResizeObserver(layoutCanvas).observe(canvas);
-document.addEventListener("visibilitychange", syncLoop);
-motion.addEventListener("change", () => {
-    shownLine = "";
-    render();
-});
-
 document.addEventListener("click", async (event) => {
     const target = event.target instanceof Element ? event.target : event.target.parentElement;
-    if (!target) return;
+    if (!target || target.closest("a")) return;
 
-    const head = target.closest(".group-head");
-    if (head) {
-        const group = head.closest(".group");
-        setGroup(group, head.getAttribute("aria-expanded") !== "true");
+    if (target.closest("#back")) {
+        show("home");
+        return;
+    }
+
+    const segment = target.closest("[data-segment]");
+    if (segment) {
+        openSegment = segment.dataset.segment;
+        renderDetail();
+        return;
+    }
+
+    const opener = target.closest("[data-open]");
+    if (opener && !target.closest("[data-group]")) {
+        openGroup = opener.dataset.open;
+        if (openGroup === "focus") openSegment = "video";
+        show("detail");
         return;
     }
 
@@ -284,8 +367,28 @@ document.addEventListener("click", async (event) => {
     if (target.closest("[data-toggle='active']")) {
         state.active = !state.active;
         render();
-        if (state.active) ignite(document.querySelector("[data-toggle='active']"));
-        pulseWave();
+        await storage.save(state);
+        return;
+    }
+
+    const preset = target.closest("[data-preset]");
+    if (preset) {
+        state = presetState(preset.dataset.preset);
+        render();
+        await storage.save(state);
+        return;
+    }
+
+    const groupToggle = target.closest("[data-group]");
+    if (groupToggle) {
+        const id = groupToggle.dataset.group;
+        const paths = allOptions(id).map(([path]) => path);
+        const turningOff = paths.some((path) => readPath(state, path));
+        paths.forEach((path) => writePath(state, path, false));
+        if (!turningOff) {
+            RECOMMENDED[id].forEach((path) => writePath(state, path, true));
+        }
+        render();
         await storage.save(state);
         return;
     }
@@ -293,10 +396,19 @@ document.addEventListener("click", async (event) => {
     const option = target.closest("[data-option]");
     if (!option) return;
     const path = option.dataset.option;
-    const next = !readPath(state, path);
-    writePath(state, path, next);
+    writePath(state, path, !readPath(state, path));
     render();
-    if (next) ignite(option);
-    pulseWave();
     await storage.save(state);
 });
+
+show("home");
+
+const opened = location.hash.replace("#", "");
+if (GROUPS[opened]) {
+    openGroup = opened;
+    if (opened === "focus") openSegment = "video";
+    show("detail");
+} else if (opened === "credits") {
+    openGroup = "credits";
+    show("detail");
+}

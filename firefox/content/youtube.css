@@ -164,3 +164,21 @@ button > .yc-dislike-count {
 div.yc-dislike-count {
     margin-top: 6px;
 }
+
+ytd-enforcement-message-view-model,
+ytd-popup-container:has(ytd-enforcement-message-view-model) {
+    display: none !important;
+}
+
+.yc-download {
+    align-self: center;
+    height: 36px;
+    margin-left: 8px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 18px;
+    background: #f1f1f1;
+    color: #0f0f0f;
+    font: 600 13px/36px Roboto, Arial, sans-serif;
+    cursor: pointer;
+}

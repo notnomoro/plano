@@ -13,7 +13,7 @@
   [![Edge](https://img.shields.io/badge/Edge-MV3-0078D4?logo=microsoftedge&logoColor=white)](docs/instalacion.md)
   [![Firefox](https://img.shields.io/badge/Firefox-121%2B-FF7139?logo=firefox&logoColor=white)](docs/instalacion.md)
   [![Manifest](https://img.shields.io/badge/Manifest-V3-1a73e8)](chrome/manifest.json)
-  [![Versión](https://img.shields.io/badge/versión-1.2.0-orange)](CHANGELOG.md)
+  [![Versión](https://img.shields.io/badge/versión-1.3.0-orange)](CHANGELOG.md)
   [![Licencia](https://img.shields.io/badge/licencia-MIT-blue)](LICENSE)
   [![Hecho por](https://img.shields.io/badge/hecho%20por-notnomoro-111111)](https://github.com/notnomoro)
 
@@ -50,7 +50,8 @@ Si el objetivo es ver un video, esto es el camino corto. Si quieres el detalle d
 
 ## Qué hace
 
-- **Salta el anuncio del reproductor** y esconde banners, masthead y anuncios del feed.
+- **Salta el anuncio del reproductor**, esconde los de la página y cierra el aviso de YouTube que bloquea el reproductor tras detectar un bloqueador.
+- **Descarga el video** con un botón en el reproductor, cuando YouTube entrega un archivo directo. La idea viene de [Super Video Downloader](https://github.com/alexch33/super-video-downloader); el código es propio.
 - **Salta patrocinios** con los tiempos de [SponsorBlock](https://github.com/ajayyy/SponsorBlock). El de pago viene encendido. Intro, créditos y el resto se eligen en el panel.
 - **Abre los Shorts como un video normal.** También puede esconder la pestaña y las tarjetas del inicio.
 - **Devuelve el contador de dislikes** en el video y en Shorts. La idea en Shorts es de [YouTube Shorts Dislike Returner](https://github.com/Kirakiller1547/Youtube-Shorts-Dislike-Returner-). El número lo da Return YouTube Dislike.
@@ -156,6 +157,7 @@ No salió de cero. Cada parte se apoya en alguien que ya hacía bien una cosa.
 | Proyecto | Qué aporta aquí |
 |---|---|
 | [YouTube Shorts Dislike Returner](https://github.com/Kirakiller1547/Youtube-Shorts-Dislike-Returner-) | Volver a mostrar el contador de dislikes en Shorts. Kirakiller1547. El código de este repo es propio. |
+| [Super Video Downloader](https://github.com/alexch33/super-video-downloader) | La idea del botón de descarga. Es una app de Android, GPL-3.0. Aquí no se copia: se guarda el archivo directo que el reproductor ya recibió. |
 | [Return YouTube Dislike](https://returnyoutubedislike.com) | El número. La API pública `returnyoutubedislikeapi.com`. |
 | [SponsorBlock](https://github.com/ajayyy/SponsorBlock) | Los tramos de patrocinio, intro, créditos y el resto. Los tiempos son de su base, CC BY-NC-SA 4.0, © Ajay Ramachandran. |
 | [Youtube-shorts-block](https://github.com/doma-itachi/Youtube-shorts-block) | Abrir los Shorts en el reproductor normal. MIT, © 2022 土間いたち. |

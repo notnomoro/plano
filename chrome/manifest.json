@@ -1,18 +1,19 @@
 {
     "manifest_version": 3,
-    "name": "Corte",
-    "version": "1.2.0",
-    "description": "Quita anuncios, patrocinios, Shorts y lo que estorba en YouTube.",
-    "permissions": ["storage"],
+    "name": "Plano",
+    "version": "1.3.0",
+    "description": "YouTube sin anuncios, patrocinios ni Shorts. Devuelve los dislikes y puede guardar el video.",
+    "permissions": ["storage", "downloads"],
     "host_permissions": [
         "https://sponsor.ajay.app/*",
-        "https://returnyoutubedislikeapi.com/*"
+        "https://returnyoutubedislikeapi.com/*",
+        "https://*.googlevideo.com/*"
     ],
     "background": {
         "service_worker": "background.js"
     },
     "action": {
-        "default_title": "Corte",
+        "default_title": "Plano",
         "default_popup": "popup/index.html",
         "default_icon": {
             "16": "assets/icon16.png",
