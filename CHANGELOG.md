@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.3.5] - 2026-12-07
+
+### Cambiado
+
+- El identificador de Firefox pasa a `plano-youtube@notnomoro.github.io`. El anterior ya estaba registrado en Firefox Add-ons y no dejaba crear el complemento de nuevo.
+
 ## [1.3.4] - 2026-12-07
 
 ### Cambiado

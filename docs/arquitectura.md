@@ -34,7 +34,7 @@ El CSS hace la ocultación. El JavaScript marca estantes de Shorts y secciones d
 | Carpeta | `chrome/` | `firefox/` |
 | Almacenamiento | `chrome.storage` | `browser.storage`, con `chrome.storage` como respaldo |
 | Manifiesto | Manifest V3 | Manifest V3 más `browser_specific_settings.gecko` |
-| Id | El que asigna la tienda o el navegador | `plano@notnomoro.github.io` |
+| Id | El que asigna la tienda o el navegador | `plano-youtube@notnomoro.github.io` |
 | Firefox mínimo | — | 121 |
 
 `shared/defaults.js` de Firefox define `planoStorage` para elegir la API. En Chromium el popup y el content script llaman a `chrome.storage` directamente.

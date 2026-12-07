@@ -148,7 +148,7 @@ La petición no manda el enlace. Manda los primeros 4 caracteres del SHA-256 del
 | Patrocinios | API pública de SponsorBlock. Prefijo SHA-256, no el enlace |
 | Dislikes | API pública de Return YouTube Dislike. El id del video, solo con el contador encendido |
 | Chromium | Carpeta `chrome/` |
-| Firefox | Carpeta `firefox/`, id `plano@notnomoro.github.io` |
+| Firefox | Carpeta `firefox/`, id `plano-youtube@notnomoro.github.io` |
 
 ## Créditos
 
