@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.4] - 2026-12-07
+
+### Cambiado
+
+- El identificador de Firefox es `plano@notnomoro.github.io`, para poder publicarlo en Firefox Add-ons.
+- La privacidad queda publicada en [notnomoro.github.io/plano/privacidad](https://notnomoro.github.io/plano/privacidad).
+
 ## [1.3.3] - 2026-12-07
 
 ### Añadido

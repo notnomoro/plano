@@ -25,6 +25,10 @@ Con la protección encendida y **Mostrar el contador** activo, al abrir un video
 
 Los tiempos pertenecen a la base de [SponsorBlock](https://github.com/ajayyy/SponsorBlock), CC BY-NC-SA 4.0, © Ajay Ramachandran. Plano no sube segmentos ni votos.
 
+Si pulsas **Guardar video**, el archivo se baja desde `googlevideo.com` a tu equipo. Plano no recibe una copia. Sin ese clic, esa descarga no ocurre.
+
+La misma explicación está publicada en [notnomoro.github.io/plano/privacidad](https://notnomoro.github.io/plano/privacidad).
+
 ## Qué no se lee
 
 - Historial, pestañas ajenas a YouTube, cookies, contraseñas o texto de la página fuera de lo necesario para ocultar un bloque o saltar un tramo.
