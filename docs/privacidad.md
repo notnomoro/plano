@@ -4,7 +4,7 @@ Plano no tiene cuenta, no tiene servidor propio y no tiene analítica.
 
 ## Qué se guarda
 
-Los interruptores del panel. Nada más. El navegador los guarda en su almacenamiento sincronizado, en la clave `youtubeClean`. Si el navegador tiene la sincronización de extensiones activada, ese objeto viaja con el resto de datos de la cuenta del navegador, no con un servicio de este proyecto.
+Los interruptores del panel. Nada más. El navegador los guarda en su almacenamiento sincronizado, en la clave `plano`. Si el navegador tiene la sincronización de extensiones activada, ese objeto viaja con el resto de datos de la cuenta del navegador, no con un servicio de este proyecto.
 
 Los tramos de un video se recuerdan en memoria mientras la pestaña sigue abierta. No se escriben en disco.
 
@@ -17,13 +17,13 @@ Esa petición lleva:
 - los primeros 4 caracteres del SHA-256 del id del video, no el id ni la URL
 - las categorías que dejaste encendidas
 - los tipos `skip` y `mute`
-- el nombre `Corte` y la versión, en la cabecera `x-client-name`
+- el nombre `Plano` y la versión, en la cabecera `x-client-name`
 
 El servidor devuelve los tramos de todos los videos que comparten ese prefijo. La extensión se queda con el video de la pestaña y tira el resto. SponsorBlock no recibe el id completo. Si apagas todos los interruptores de Patrocinios, o apagas la protección, esa petición no se hace.
 
 Con la protección encendida y **Mostrar el contador** activo, al abrir un video o un Short el service worker pide el número de dislikes a `https://returnyoutubedislikeapi.com/votes`. Esa petición lleva el id completo del video, porque la API lo exige. No manda tu cuenta ni un voto. Si apagas el interruptor, o apagas la protección, esa petición no se hace. El número lo estima [Return YouTube Dislike](https://returnyoutubedislike.com). Mostrarlo en Shorts sigue la idea de [YouTube Shorts Dislike Returner](https://github.com/Kirakiller1547/Youtube-Shorts-Dislike-Returner-), de Kirakiller1547. El código de esta extensión es propio.
 
-Los tiempos pertenecen a la base de [SponsorBlock](https://github.com/ajayyy/SponsorBlock), CC BY-NC-SA 4.0, © Ajay Ramachandran. Corte no sube segmentos ni votos.
+Los tiempos pertenecen a la base de [SponsorBlock](https://github.com/ajayyy/SponsorBlock), CC BY-NC-SA 4.0, © Ajay Ramachandran. Plano no sube segmentos ni votos.
 
 ## Qué no se lee
 

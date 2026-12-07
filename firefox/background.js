@@ -1,3 +1,5 @@
+if (typeof importScripts === "function") importScripts("shared/mux.js");
+
 const SPONSOR_CATEGORIES = new Set([
     "sponsor",
     "selfpromo",
@@ -26,7 +28,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     });
     const version = chrome.runtime.getManifest().version;
     fetch(`https://sponsor.ajay.app/api/skipSegments/${prefix}?${params}`, {
-        headers: { "x-client-name": `Corte/${version}` },
+        headers: { "x-client-name": `Plano/${version}` },
     })
         .then(async (response) => {
             if (response.status === 404) {
@@ -65,16 +67,53 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return true;
 });
 
+const MEDIA_URL = /^https:\/\/([a-z0-9-]+\.)?googlevideo\.com\//i;
+
+function mediaDownloadUrl(value) {
+    return typeof value === "string" && MEDIA_URL.test(value);
+}
+
+function saveFile(url, filename, sendResponse) {
+    chrome.downloads.download({ url, filename, saveAs: true }, (id) => {
+        const failed = Boolean(chrome.runtime.lastError) || id == null;
+        if (failed && url.startsWith("blob:")) URL.revokeObjectURL(url);
+        sendResponse({ ok: !failed });
+        if (failed || !url.startsWith("blob:")) return;
+        const done = (delta) => {
+            if (delta.id !== id || !delta.state) return;
+            const state = delta.state.current;
+            if (state !== "complete" && state !== "interrupted") return;
+            chrome.downloads.onChanged.removeListener(done);
+            URL.revokeObjectURL(url);
+        };
+        chrome.downloads.onChanged.addListener(done);
+    });
+}
+
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (!message || message.type !== "yc-download") return;
-    const url = typeof message.url === "string" ? message.url : "";
-    const filename = typeof message.filename === "string" ? message.filename : "video.mp4";
-    if (!/^https:\/\/([a-z0-9-]+\.)?googlevideo\.com\//i.test(url)) {
+    const filename = typeof message.filename === "string" && message.filename ? message.filename : "video.mp4";
+    const single = mediaDownloadUrl(message.url) ? message.url : "";
+    const videoUrl = mediaDownloadUrl(message.videoUrl) ? message.videoUrl : "";
+    const audioUrl = mediaDownloadUrl(message.audioUrl) ? message.audioUrl : "";
+    if (!single && !(videoUrl && audioUrl)) {
         sendResponse({ ok: false });
         return;
     }
-    chrome.downloads.download({ url, filename, saveAs: true }, () => {
-        sendResponse({ ok: !chrome.runtime.lastError });
-    });
+    if (single) {
+        saveFile(single, filename, sendResponse);
+        return true;
+    }
+    Promise.all([fetch(videoUrl), fetch(audioUrl)])
+        .then(async ([video, audio]) => {
+            if (!video.ok || !audio.ok) throw new Error("red");
+            const mp4 = muxMp4(
+                new Uint8Array(await video.arrayBuffer()),
+                new Uint8Array(await audio.arrayBuffer()),
+            );
+            const blob = new Blob([mp4], { type: "video/mp4" });
+            saveFile(URL.createObjectURL(blob), filename, sendResponse);
+        })
+        .catch(() => sendResponse({ ok: false }));
     return true;
 });

@@ -1,4 +1,4 @@
-let settings = youtubeCleanMerge(YOUTUBE_CLEAN_DEFAULTS, null);
+let settings = planoMerge(PLANO_DEFAULTS, null);
 
 function installPlayerCleaner() {
     if (document.documentElement.dataset.ycCleaner) return;
@@ -8,9 +8,15 @@ function installPlayerCleaner() {
         const wall = /ad blocker|ads blocker|bloqueador de anuncios|block ads/i;
         const strip = (data) => {
             if (!data || typeof data !== "object") return data;
-            data.adPlacements = [];
-            data.playerAds = [];
-            data.adSlots = [];
+            if (Array.isArray(data)) {
+                data.forEach((item) => strip(item));
+                return data;
+            }
+            delete data.adPlacements;
+            delete data.playerAds;
+            delete data.adSlots;
+            delete data.adBreakHeartbeatParams;
+            if (data.playerResponse && data.playerResponse !== data) strip(data.playerResponse);
             const status = data.playabilityStatus;
             const reason = status ? JSON.stringify(status) : "";
             if (status && wall.test(reason)) {
@@ -19,6 +25,26 @@ function installPlayerCleaner() {
                 delete status.messages;
                 delete status.desktopLegacyAgeGateReason;
             }
+            return data;
+        };
+        const playerCall = (url) => {
+            const value = String(url || "");
+            return value.includes("/youtubei/v1/player")
+                || value.includes("/youtubei/v1/get_watch")
+                || value.includes("/watch?");
+        };
+        const originalParse = JSON.parse;
+        JSON.parse = function (text, reviver) {
+            const data = originalParse.call(this, text, reviver);
+            if (!data || typeof data !== "object") return data;
+            if (Array.isArray(data)) {
+                if (data.some((item) => item && (item.playerResponse || item.playabilityStatus || item.videoDetails))) {
+                    strip(data);
+                }
+                return data;
+            }
+            const player = data.playerResponse && data.playerResponse !== data ? data.playerResponse : data;
+            if (player.playabilityStatus || player.videoDetails) strip(data);
             return data;
         };
         let current = window.ytInitialPlayerResponse;
@@ -35,7 +61,7 @@ function installPlayerCleaner() {
         window.fetch = async function (...args) {
             const response = await original.apply(this, args);
             const raw = args[0] && args[0].url ? args[0].url : args[0];
-            if (!String(raw || "").includes("/youtubei/v1/player")) return response;
+            if (!playerCall(raw)) return response;
             try {
                 const data = await response.clone().json();
                 strip(data);
@@ -50,6 +76,62 @@ function installPlayerCleaner() {
             } catch (error) {
                 return response;
             }
+        };
+        const originalOpen = XMLHttpRequest.prototype.open;
+        const originalSend = XMLHttpRequest.prototype.send;
+        const responseText = Object.getOwnPropertyDescriptor(XMLHttpRequest.prototype, "responseText");
+        const responseValue = Object.getOwnPropertyDescriptor(XMLHttpRequest.prototype, "response");
+        XMLHttpRequest.prototype.open = function (method, url, ...rest) {
+            this.__ycPlayer = playerCall(url);
+            return originalOpen.call(this, method, url, ...rest);
+        };
+        XMLHttpRequest.prototype.send = function (...args) {
+            if (this.__ycPlayer) {
+                const xhr = this;
+                if (responseText && typeof responseText.get === "function") {
+                    Object.defineProperty(xhr, "responseText", {
+                        configurable: true,
+                        get() {
+                            let text = "";
+                            try {
+                                text = responseText.get.call(xhr);
+                            } catch (error) {
+                                return text;
+                            }
+                            try {
+                                const data = JSON.parse(text);
+                                strip(data);
+                                return JSON.stringify(data);
+                            } catch (error) {
+                                return text;
+                            }
+                        },
+                    });
+                }
+                if (responseValue && typeof responseValue.get === "function") {
+                    Object.defineProperty(xhr, "response", {
+                        configurable: true,
+                        get() {
+                            const value = responseValue.get.call(xhr);
+                            if (value && typeof value === "object") {
+                                strip(value);
+                                return value;
+                            }
+                            if (typeof value === "string") {
+                                try {
+                                    const data = JSON.parse(value);
+                                    strip(data);
+                                    return JSON.stringify(data);
+                                } catch (error) {
+                                    return value;
+                                }
+                            }
+                            return value;
+                        },
+                    });
+                }
+            }
+            return originalSend.apply(this, args);
         };
     })();`;
     document.documentElement.appendChild(script);
@@ -256,11 +338,49 @@ const PAGE_AD_SELECTORS = [
     ".ytwTopBannerImageTextIconButtonedLayoutViewModelHost",
 ].join(",");
 
+const SPONSORED_LABEL = /^(patrocinado|sponsored|anuncio|promocionado|ad)\b/i;
+const SPONSORED_CARD = [
+    "ytd-companion-slot-renderer",
+    "ytd-player-legacy-desktop-watch-ads-renderer",
+    "ytd-ad-slot-renderer",
+    "ytd-in-feed-ad-layout-renderer",
+    "ytd-action-companion-ad-renderer",
+    "ytd-promoted-video-renderer",
+    "ad-slot-renderer",
+    "top-banner-image-text-icon-buttoned-layout-view-model",
+].join(",");
+
+function hideSponsoredCards() {
+    if (!(settings.active && settings.ads.hidePage)) return;
+    document.querySelectorAll("#secondary, #related, #player-ads").forEach((root) => {
+        root.querySelectorAll("span, yt-formatted-string, .ytBadgeShapeText, badge-shape").forEach((node) => {
+            const text = (node.textContent || "").replace(/\s+/g, " ").trim();
+            if (!text || text.length > 80 || !SPONSORED_LABEL.test(text)) return;
+            let card = node.closest(SPONSORED_CARD);
+            if (!card) {
+                let current = node;
+                while (current.parentElement) {
+                    const parent = current.parentElement;
+                    if (parent.matches("#player-ads, #items, #contents, ytd-item-section-renderer, ytd-watch-next-secondary-results-renderer")) {
+                        card = current;
+                        break;
+                    }
+                    if (parent.matches("#related, #secondary")) break;
+                    current = parent;
+                }
+            }
+            if (!card || card.matches("#related, #secondary, #items, #contents, ytd-watch-next-secondary-results-renderer")) return;
+            card.style.setProperty("display", "none", "important");
+        });
+    });
+}
+
 function hideSurfaceAds() {
     if (!(settings.active && settings.ads.hidePage)) return;
     document.querySelectorAll(PAGE_AD_SELECTORS).forEach((node) => {
         node.style.setProperty("display", "none", "important");
     });
+    hideSponsoredCards();
 }
 
 function scanPage() {
@@ -344,11 +464,27 @@ function dismissAdWall() {
     document.body.style.overflow = "";
 }
 
+function adPlaying(player) {
+    if (!player) return false;
+    if (player.classList.contains("ad-showing") || player.classList.contains("ad-interrupting")) return true;
+    if (typeof player.getAdState === "function") {
+        try {
+            if (player.getAdState() === 1) return true;
+        } catch (error) {}
+    }
+    const overlay = player.querySelector(
+        ".ytp-ad-player-overlay, .ytp-ad-player-overlay-layout, .ytp-ad-module, .ytp-ad-action-interstitial",
+    );
+    return Boolean(overlay && overlay.getClientRects().length);
+}
+
 function skipVideoAd() {
+    if (settings.active && settings.ads.hidePage) hideSurfaceAds();
     if (!(settings.active && settings.ads.blockVideo)) return;
     dismissAdWall();
-    const video = document.querySelector("video");
-    const ad = document.querySelector(".ad-showing");
+    const player = document.getElementById("movie_player");
+    const video = playerVideo() || player?.querySelector("video");
+    const ad = adPlaying(player);
     if (!ad) {
         restoreVideo(video);
         return;
@@ -363,14 +499,15 @@ function skipVideoAd() {
         }
         video.muted = true;
         video.volume = 0;
-        video.playbackRate = 10;
-        if (Number.isFinite(video.duration) && video.duration > 0) {
-            video.currentTime = video.duration;
+        if (video.playbackRate < 16) video.playbackRate = 16;
+        if (Number.isFinite(video.duration) && video.duration > 0.2) {
+            video.currentTime = Math.max(video.duration - 0.05, 0);
         }
         video.play().catch(() => {});
     }
     SKIP_SELECTORS.forEach((selector) => {
-        document.querySelectorAll(selector).forEach((button) => button.click());
+        const root = player || document;
+        root.querySelectorAll(selector).forEach((button) => button.click());
     });
 }
 
@@ -381,7 +518,7 @@ function syncAds() {
             clearInterval(adTimer);
             adTimer = null;
         }
-        restoreVideo(document.querySelector("video"));
+        restoreVideo(playerVideo());
         return;
     }
     if (adTimer) return;
@@ -642,7 +779,7 @@ function showSponsorNotice(category) {
         player.appendChild(notice);
     }
     const meta = SPONSOR_CATEGORIES.find(([key]) => key === category);
-    notice.textContent = meta ? meta[1] : "Corte";
+    notice.textContent = meta ? meta[1] : "Plano";
     notice.style.borderLeftColor = meta ? meta[2] : "#00d400";
     notice.classList.add("is-on");
     clearTimeout(sponsorNoticeTimer);
@@ -891,59 +1028,290 @@ function syncDislikes() {
     });
 }
 
-function bestDirectFormat(response) {
-    const formats = response?.streamingData?.formats;
-    if (!Array.isArray(formats)) return null;
-    const ready = formats.filter((item) => {
-        const mime = item?.mimeType || "";
-        return item.url && mime.includes("video") && mime.includes("audio");
+const STREAM_CLIENTS = [
+    { clientName: "ANDROID", clientVersion: "20.10.38", androidSdkVersion: 30 },
+    { clientName: "IOS", clientVersion: "20.10.4", deviceMake: "Apple", deviceModel: "iPhone16,2" },
+];
+
+function mediaUrl(url) {
+    return typeof url === "string" && /^https:\/\/([a-z0-9-]+\.)?googlevideo\.com\//i.test(url);
+}
+
+function preferVideo(next, current) {
+    const nextAvc = /avc1/.test(next.mimeType || "");
+    const currentAvc = /avc1/.test(current.mimeType || "");
+    if (nextAvc !== currentAvc) return nextAvc;
+    return (next.bitrate || 0) > (current.bitrate || 0);
+}
+
+function streamCatalog(streaming) {
+    const ready = [...(streaming?.formats || []), ...(streaming?.adaptiveFormats || [])]
+        .filter((item) => mediaUrl(item?.url));
+    const splitVideo = ready.filter((item) => {
+        const mime = item.mimeType || "";
+        return /^video\/mp4/.test(mime) && /avc1|av01/.test(mime) && item.height;
     });
-    ready.sort((left, right) => (right.height || 0) - (left.height || 0));
-    return ready[0] || null;
+    const splitAudio = ready.filter((item) => /^audio\/mp4/.test(item.mimeType || "") && item.bitrate);
+    if (splitVideo.length && splitAudio.length) {
+        const byHeight = new Map();
+        splitVideo.forEach((item) => {
+            const current = byHeight.get(item.height);
+            if (!current || preferVideo(item, current)) byHeight.set(item.height, item);
+        });
+        const videos = [...byHeight.values()]
+            .sort((left, right) => right.height - left.height)
+            .map((item) => ({
+                height: item.height,
+                codec: /avc1/.test(item.mimeType || "") ? "H.264" : "AV1",
+                url: item.url,
+            }));
+        const byRate = new Map();
+        splitAudio.forEach((item) => {
+            const kbps = Math.round(item.bitrate / 1000);
+            if (!kbps) return;
+            const current = byRate.get(kbps);
+            if (!current || item.bitrate > current.bitrate) byRate.set(kbps, item);
+        });
+        const audios = [...byRate.values()]
+            .sort((left, right) => right.bitrate - left.bitrate)
+            .map((item) => ({ kbps: Math.round(item.bitrate / 1000), url: item.url }));
+        if (videos.length && audios.length) return { videos, audios };
+    }
+
+    const progressive = ready.filter((item) => {
+        const mime = item.mimeType || "";
+        return /^video\//.test(mime) && /mp4a|opus|ac-3|ec-3/.test(mime) && item.height;
+    });
+    if (!progressive.length) return null;
+    const byHeight = new Map();
+    progressive.forEach((item) => {
+        const current = byHeight.get(item.height);
+        if (!current || (item.bitrate || 0) > (current.bitrate || 0)) byHeight.set(item.height, item);
+    });
+    return {
+        videos: [...byHeight.values()]
+            .sort((left, right) => right.height - left.height)
+            .map((item) => ({ height: item.height, codec: "", url: item.url })),
+        audios: [],
+    };
+}
+
+async function askPlayer(videoId, client) {
+    const response = await fetch("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
+        method: "POST",
+        credentials: "omit",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            videoId,
+            context: { client: { hl: "en", gl: "US", ...client } },
+            contentCheckOk: true,
+            racyCheckOk: true,
+        }),
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (data?.playabilityStatus?.status !== "OK") return null;
+    return streamCatalog(data.streamingData);
+}
+
+async function videoStreams(videoId) {
+    const player = document.getElementById("movie_player");
+    const current = player && typeof player.getPlayerResponse === "function"
+        ? player.getPlayerResponse()
+        : null;
+    const local = streamCatalog(current?.streamingData);
+    if (local) return local;
+    for (const client of STREAM_CLIENTS) {
+        try {
+            const streams = await askPlayer(videoId, client);
+            if (streams) return streams;
+        } catch (error) {
+            continue;
+        }
+    }
+    return null;
+}
+
+let qualityKeyHandler = null;
+
+function closeQualitySheet() {
+    document.querySelector(".yc-quality")?.remove();
+    if (!qualityKeyHandler) return;
+    document.removeEventListener("keydown", qualityKeyHandler, true);
+    qualityKeyHandler = null;
+}
+
+function videoTitle() {
+    return (document.title || "video")
+        .replace(/\s+-\s+YouTube$/, "")
+        .replace(/[\\/:*?"<>|]+/g, " ")
+        .trim()
+        .slice(0, 80) || "video";
+}
+
+function choiceRow(items, labelOf, onPick) {
+    const row = document.createElement("div");
+    row.className = "yc-quality-row";
+    items.forEach((item, index) => {
+        const choice = document.createElement("button");
+        choice.type = "button";
+        choice.textContent = labelOf(item);
+        if (index === 0) choice.classList.add("is-on");
+        choice.addEventListener("click", () => {
+            row.querySelectorAll("button").forEach((node, position) => {
+                node.classList.toggle("is-on", position === index);
+            });
+            onPick(index);
+        });
+        row.appendChild(choice);
+    });
+    return row;
+}
+
+function openQualitySheet(videoId, catalog, button) {
+    closeQualitySheet();
+    let videoIndex = 0;
+    let audioIndex = 0;
+    const root = document.createElement("div");
+    root.className = "yc-quality";
+    root.dataset.videoId = videoId;
+    const card = document.createElement("div");
+    card.className = "yc-quality-card";
+    card.addEventListener("click", (event) => event.stopPropagation());
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Guardar video";
+    card.appendChild(heading);
+
+    const videoLabel = document.createElement("p");
+    videoLabel.textContent = "Video";
+    card.appendChild(videoLabel);
+    card.appendChild(choiceRow(
+        catalog.videos,
+        (item) => (item.codec ? `${item.height}p · ${item.codec}` : `${item.height}p`),
+        (index) => {
+            videoIndex = index;
+        },
+    ));
+
+    if (catalog.audios.length) {
+        const audioLabel = document.createElement("p");
+        audioLabel.textContent = "Audio";
+        card.appendChild(audioLabel);
+        card.appendChild(choiceRow(
+            catalog.audios,
+            (item) => `${item.kbps} kbps`,
+            (index) => {
+                audioIndex = index;
+            },
+        ));
+    } else {
+        const note = document.createElement("p");
+        note.className = "yc-quality-note";
+        note.textContent = "El audio va incluido en el archivo.";
+        card.appendChild(note);
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "yc-quality-actions";
+    const cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.textContent = "Cancelar";
+    cancel.addEventListener("click", () => closeQualitySheet());
+    const save = document.createElement("button");
+    save.type = "button";
+    save.className = "is-save";
+    save.textContent = "Guardar";
+    save.addEventListener("click", () => {
+        const video = catalog.videos[videoIndex];
+        const audio = catalog.audios[audioIndex] || null;
+        closeQualitySheet();
+        startDownload(button, video, audio);
+    });
+    actions.append(cancel, save);
+    card.appendChild(actions);
+    root.appendChild(card);
+    root.addEventListener("click", () => closeQualitySheet());
+    document.body.appendChild(root);
+    qualityKeyHandler = (event) => {
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        closeQualitySheet();
+    };
+    document.addEventListener("keydown", qualityKeyHandler, true);
+}
+
+async function startDownload(button, video, audio) {
+    if (!button || !video) return;
+    button.disabled = true;
+    button.textContent = "Guardando…";
+    try {
+        const height = video.height ? ` ${video.height}p` : "";
+        const result = await new Promise((resolve) => {
+            chrome.runtime.sendMessage({
+                type: "yc-download",
+                url: audio ? "" : video.url,
+                videoUrl: audio ? video.url : "",
+                audioUrl: audio ? audio.url : "",
+                filename: `${videoTitle()}${height}.mp4`,
+            }, resolve);
+        });
+        button.textContent = result && result.ok ? "Guardar video" : "No se pudo guardar";
+    } catch (error) {
+        button.textContent = "No se pudo guardar";
+    } finally {
+        button.disabled = false;
+    }
 }
 
 function syncDownload() {
     const current = document.querySelector("ytd-watch-metadata .yc-download, .yc-download");
     const enabled = Boolean(settings.active && settings.download && settings.download.button);
     const videoId = currentVideoId();
+    const sheet = document.querySelector(".yc-quality");
+    if (sheet && sheet.dataset.videoId !== videoId) closeQualitySheet();
     if (!enabled || location.pathname !== "/watch" || !videoId) {
+        closeQualitySheet();
         if (current) current.remove();
         return;
     }
     const menu = document.querySelector("ytd-watch-metadata ytd-menu-renderer");
     if (!menu) return;
-    if (current && current.dataset.videoId === videoId && current.parentElement === menu) return;
+    if (current && current.dataset.videoId === videoId && current.parentElement === menu) {
+        if (menu.lastElementChild !== current) menu.appendChild(current);
+        return;
+    }
     if (current) current.remove();
     const button = document.createElement("button");
     button.type = "button";
     button.className = "yc-download";
     button.dataset.videoId = videoId;
     button.textContent = "Guardar video";
-    button.addEventListener("click", () => {
-        const player = document.getElementById("movie_player");
-        const response = player && typeof player.getPlayerResponse === "function"
-            ? player.getPlayerResponse()
-            : null;
-        const format = bestDirectFormat(response);
-        if (!format) {
-            button.textContent = "No se puede guardar";
+    button.addEventListener("click", async () => {
+        if (button.disabled) return;
+        const open = document.querySelector(".yc-quality");
+        if (open && open.dataset.videoId === videoId) {
+            closeQualitySheet();
             return;
         }
-        const title = (document.title || "video")
-            .replace(/\s+-\s+YouTube$/, "")
-            .replace(/[\\/:*?"<>|]+/g, " ")
-            .trim()
-            .slice(0, 80) || "video";
-        const height = format.height ? ` ${format.height}p` : "";
-        chrome.runtime.sendMessage({
-            type: "yc-download",
-            url: format.url,
-            filename: `${title}${height}.mp4`,
-        }, (result) => {
-            button.textContent = result && result.ok ? "Guardando…" : "No se pudo guardar";
-        });
+        button.disabled = true;
+        button.textContent = "Buscando…";
+        try {
+            const catalog = await videoStreams(videoId);
+            if (!catalog || !catalog.videos.length) {
+                button.textContent = "No se puede guardar";
+                return;
+            }
+            openQualitySheet(videoId, catalog, button);
+            button.textContent = "Guardar video";
+        } catch (error) {
+            button.textContent = "No se pudo guardar";
+        } finally {
+            button.disabled = false;
+        }
     });
-    menu.insertBefore(button, menu.firstChild);
+    menu.appendChild(button);
 }
 
 function apply() {
@@ -962,6 +1330,7 @@ function destinationFrom(event) {
 }
 
 document.addEventListener("yt-navigate-start", (event) => {
+    closeQualitySheet();
     const href = destinationFrom(event);
     dropSponsorIfLeaving(href);
     redirectShorts(href, true);
@@ -991,17 +1360,23 @@ function watchTitle() {
 }
 
 watchTitle();
+apply();
 
 chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== "sync" || !changes[YOUTUBE_CLEAN_KEY]) return;
-    settings = youtubeCleanMerge(
-        YOUTUBE_CLEAN_DEFAULTS,
-        changes[YOUTUBE_CLEAN_KEY].newValue,
+    if (area !== "sync" || !changes[PLANO_KEY]) return;
+    settings = planoMerge(
+        PLANO_DEFAULTS,
+        changes[PLANO_KEY].newValue,
     );
     apply();
 });
 
-chrome.storage.sync.get(YOUTUBE_CLEAN_KEY).then((data) => {
-    settings = youtubeCleanMerge(YOUTUBE_CLEAN_DEFAULTS, data[YOUTUBE_CLEAN_KEY]);
+chrome.storage.sync.get([PLANO_KEY, PLANO_PREVIOUS_KEY]).then((data) => {
+    const stored = planoStored(data);
+    settings = planoMerge(PLANO_DEFAULTS, stored);
+    if (data[PLANO_KEY] == null && stored) {
+        chrome.storage.sync.set({ [PLANO_KEY]: stored });
+        chrome.storage.sync.remove(PLANO_PREVIOUS_KEY);
+    }
     apply();
 });

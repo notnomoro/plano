@@ -1,10 +1,17 @@
-const YOUTUBE_CLEAN_KEY = "youtubeClean";
+const PLANO_KEY = "plano";
+const PLANO_PREVIOUS_KEY = "youtubeClean";
 
-const youtubeCleanStorage = globalThis.browser?.storage?.sync
+function planoStored(data) {
+    if (!data || typeof data !== "object") return null;
+    if (data[PLANO_KEY] != null) return data[PLANO_KEY];
+    return data[PLANO_PREVIOUS_KEY] ?? null;
+}
+
+const planoStorage = globalThis.browser?.storage?.sync
     ? globalThis.browser.storage
     : globalThis.chrome?.storage;
 
-const YOUTUBE_CLEAN_DEFAULTS = {
+const PLANO_DEFAULTS = {
     active: true,
     ads: {
         blockVideo: true,
@@ -48,14 +55,14 @@ const YOUTUBE_CLEAN_DEFAULTS = {
     },
 };
 
-function youtubeCleanMerge(base, extra) {
+function planoMerge(base, extra) {
     if (extra == null || typeof extra !== "object") {
         return JSON.parse(JSON.stringify(base));
     }
     const merged = {};
     for (const key of Object.keys(base)) {
         if (base[key] !== null && typeof base[key] === "object") {
-            merged[key] = youtubeCleanMerge(base[key], extra[key]);
+            merged[key] = planoMerge(base[key], extra[key]);
         } else if (typeof extra[key] === typeof base[key]) {
             merged[key] = extra[key];
         } else {

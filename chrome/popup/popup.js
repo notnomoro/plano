@@ -1,20 +1,29 @@
-let state = youtubeCleanMerge(YOUTUBE_CLEAN_DEFAULTS, null);
+let state = planoMerge(PLANO_DEFAULTS, null);
 
 const storage = {
     async load() {
         if (globalThis.chrome?.storage?.sync) {
-            const data = await chrome.storage.sync.get(YOUTUBE_CLEAN_KEY);
-            return youtubeCleanMerge(YOUTUBE_CLEAN_DEFAULTS, data[YOUTUBE_CLEAN_KEY]);
+            const data = await chrome.storage.sync.get([PLANO_KEY, PLANO_PREVIOUS_KEY]);
+            const stored = planoStored(data);
+            if (data[PLANO_KEY] == null && stored) {
+                await chrome.storage.sync.set({ [PLANO_KEY]: stored });
+                await chrome.storage.sync.remove(PLANO_PREVIOUS_KEY);
+            }
+            return planoMerge(PLANO_DEFAULTS, stored);
         }
-        const raw = localStorage.getItem(YOUTUBE_CLEAN_KEY);
-        return youtubeCleanMerge(YOUTUBE_CLEAN_DEFAULTS, raw ? JSON.parse(raw) : null);
+        const raw = localStorage.getItem(PLANO_KEY) || localStorage.getItem(PLANO_PREVIOUS_KEY);
+        if (!localStorage.getItem(PLANO_KEY) && raw) {
+            localStorage.setItem(PLANO_KEY, raw);
+            localStorage.removeItem(PLANO_PREVIOUS_KEY);
+        }
+        return planoMerge(PLANO_DEFAULTS, raw ? JSON.parse(raw) : null);
     },
     async save(next) {
         if (globalThis.chrome?.storage?.sync) {
-            await chrome.storage.sync.set({ [YOUTUBE_CLEAN_KEY]: next });
+            await chrome.storage.sync.set({ [PLANO_KEY]: next });
             return;
         }
-        localStorage.setItem(YOUTUBE_CLEAN_KEY, JSON.stringify(next));
+        localStorage.setItem(PLANO_KEY, JSON.stringify(next));
     },
 };
 
@@ -133,7 +142,7 @@ function allOptions(id) {
 }
 
 function cloneDefaults() {
-    return youtubeCleanMerge(YOUTUBE_CLEAN_DEFAULTS, null);
+    return planoMerge(PLANO_DEFAULTS, null);
 }
 
 function setAll(target, value) {

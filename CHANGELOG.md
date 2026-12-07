@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.3.3] - 2026-12-07
+
+### Añadido
+
+- **Guardar video** pregunta la calidad de imagen y de audio antes de bajar el archivo.
+
+### Corregido
+
+- El botón **Guardar video** queda pegado a la fila de botones de YouTube, a la derecha.
+- El anuncio del inicio se esconde en cuanto el reproductor entra en publicidad, también si YouTube lo pide por otra vía que no es `fetch`.
+- Los textos que todavía decían Corte o Youtube Clean pasan a Plano.
+
+### Corregido
+
+- **Guardar video** vuelve a bajar el archivo cuando YouTube separa la imagen y el sonido. Junta las dos pistas en un MP4.
+
 ## [1.3.2] - 2026-12-07
 
 ### Corregido

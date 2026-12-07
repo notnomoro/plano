@@ -20,9 +20,9 @@ El manifiesto pide `storage` y permiso de host para `https://sponsor.ajay.app/*`
 
 ## Cómo viaja un ajuste
 
-1. El popup lee y escribe el objeto `youtubeClean` en `storage.sync`.
+1. El popup lee y escribe el objeto `plano` en `storage.sync`.
 2. El content script lo lee al arrancar y escucha `storage.onChanged`.
-3. `youtubeCleanMerge` completa cualquier campo que falte con el valor por defecto. Un ajuste nuevo no deja la configuración antigua a medias.
+3. `planoMerge` completa cualquier campo que falte con el valor por defecto. Un ajuste nuevo no deja la configuración antigua a medias.
 4. `apply()` pone clases en `<html>` (`yc-hide-feed`, `yc-block-video-ads`, …) y lanza solo el trabajo que hace falta: observador del DOM, temporizador de anuncios o redirección de Shorts.
 
 El CSS hace la ocultación. El JavaScript marca estantes de Shorts y secciones de recomendados, porque YouTube los inserta después de cargar y no siempre traen una clase estable.
@@ -34,10 +34,10 @@ El CSS hace la ocultación. El JavaScript marca estantes de Shorts y secciones d
 | Carpeta | `chrome/` | `firefox/` |
 | Almacenamiento | `chrome.storage` | `browser.storage`, con `chrome.storage` como respaldo |
 | Manifiesto | Manifest V3 | Manifest V3 más `browser_specific_settings.gecko` |
-| Id | El que asigna la tienda o el navegador | `youtube-clean@extension.local` |
+| Id | El que asigna la tienda o el navegador | `plano@extension.local` |
 | Firefox mínimo | — | 121 |
 
-`shared/defaults.js` de Firefox define `youtubeCleanStorage` para elegir la API. En Chromium el popup y el content script llaman a `chrome.storage` directamente.
+`shared/defaults.js` de Firefox define `planoStorage` para elegir la API. En Chromium el popup y el content script llaman a `chrome.storage` directamente.
 
 ## Anuncios de video
 
@@ -53,7 +53,7 @@ Con algún interruptor de esa sección encendido, el content script lee el id en
 
 Un tramo `skip` adelanta el video hasta el final de ese tramo. Un tramo `mute` quita el sonido solo ahí y luego devuelve el volumen. Si rebobinas y caes dentro de un tramo, ese tramo no se salta hasta que sales de él. La barra de progreso pinta cada tramo con el color de su categoría.
 
-Esos tiempos son de la base de SponsorBlock, bajo CC BY-NC-SA 4.0, de Ajay Ramachandran. Corte no envía tramos nuevos ni votos. Un tramo se ignora si la duración grabada se aleja de la del reproductor más de 4 segundos, o más del 1 % del video si eso es mayor. Mientras suena un anuncio la duración del reproductor es la del anuncio, y esos tramos se quedan en espera.
+Esos tiempos son de la base de SponsorBlock, bajo CC BY-NC-SA 4.0, de Ajay Ramachandran. Plano no envía tramos nuevos ni votos. Un tramo se ignora si la duración grabada se aleja de la del reproductor más de 4 segundos, o más del 1 % del video si eso es mayor. Mientras suena un anuncio la duración del reproductor es la del anuncio, y esos tramos se quedan en espera.
 
 ## Dislikes
 

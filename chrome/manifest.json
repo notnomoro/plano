@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Plano",
-    "version": "1.3.2",
+    "version": "1.3.3",
     "description": "YouTube sin anuncios, patrocinios ni Shorts. Devuelve los dislikes y puede guardar el video.",
     "permissions": ["storage", "downloads"],
     "host_permissions": [

@@ -1,6 +1,6 @@
 # Ajustes
 
-Todo sale del panel de la extensión. Un interruptor maestro, **Protección**, enciende o apaga el resto sin borrar lo que habías elegido. Los valores viven en la clave `youtubeClean` del almacenamiento sincronizado del navegador.
+Todo sale del panel de la extensión. Un interruptor maestro, **Protección**, enciende o apaga el resto sin borrar lo que habías elegido. Los valores viven en la clave `plano` del almacenamiento sincronizado del navegador.
 
 La columna «Por defecto» es el estado de una instalación nueva.
 
@@ -21,7 +21,7 @@ El bloqueo de video no pide permiso de red. Mira el reproductor que ya está en 
 
 ## Patrocinios
 
-Los tiempos los marca la gente en [SponsorBlock](https://github.com/ajayyy/SponsorBlock). Corte solo los lee. Al instalar, el único interruptor encendido de esta sección es el de patrocinadores. Si los apagas todos, no hay petición.
+Los tiempos los marca la gente en [SponsorBlock](https://github.com/ajayyy/SponsorBlock). Plano solo los lee. Al instalar, el único interruptor encendido de esta sección es el de patrocinadores. Si los apagas todos, no hay petición.
 
 | Ajuste | Por defecto | Qué hace |
 |---|---|---|
@@ -60,9 +60,9 @@ La idea de volver a mostrar ese número en Shorts viene de [YouTube Shorts Disli
 
 | Ajuste | Por defecto | Qué hace |
 |---|---|---|
-| Botón en el reproductor | Encendido | Añade **Descargar** junto a los botones del video. Guarda el archivo directo que YouTube ya entregó al reproductor, con audio y video juntos. |
+| Botón en el reproductor | Encendido | Añade **Guardar video** junto a los botones del video. Antes de bajar, se elige la calidad de imagen y de audio. Si llegan en pistas separadas, las junta en un MP4. |
 
-Si el video solo llega partido en pistas separadas, el botón avisa «No se puede guardar» y no baja nada. El archivo se queda en tu equipo.
+El archivo se queda en tu equipo. Si no hay una pista de video y otra de audio que se puedan juntar, el botón avisa «No se puede guardar».
 
 ## El aviso del bloqueador
 

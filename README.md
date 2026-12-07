@@ -79,7 +79,7 @@ En [Releases](https://github.com/notnomoro/plano/releases) hay dos zip: `plano-c
 
 ## Cómo funciona
 
-1. El panel guarda un objeto, `youtubeClean`, en `storage.sync`.
+1. El panel guarda un objeto, `plano`, en `storage.sync`.
 2. El content script entra en `document_start`, solo en `youtube.com`.
 3. Las clases en `<html>` esconden feed, Shorts, comentarios y anuncios de página. El CSS no pide red.
 4. El anuncio del reproductor se silencia y se salta en cuanto existe el botón. Al terminar, vuelven el volumen y la velocidad de antes.
@@ -144,11 +144,11 @@ La petición no manda el enlace. Manda los primeros 4 caracteres del SHA-256 del
 | Extensión | Manifest V3, sin empaquetador |
 | Panel | HTML, CSS y JavaScript en `popup/` |
 | YouTube | Content script en `document_start` y CSS por clases en `<html>` |
-| Ajustes | `storage.sync`, clave `youtubeClean` |
+| Ajustes | `storage.sync`, clave `plano` |
 | Patrocinios | API pública de SponsorBlock. Prefijo SHA-256, no el enlace |
 | Dislikes | API pública de Return YouTube Dislike. El id del video, solo con el contador encendido |
 | Chromium | Carpeta `chrome/` |
-| Firefox | Carpeta `firefox/`, id `youtube-clean@extension.local` |
+| Firefox | Carpeta `firefox/`, id `plano@extension.local` |
 
 ## Créditos
 
