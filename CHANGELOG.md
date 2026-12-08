@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.2] - 2026-12-07
+
+### Corregido
+
+- El botón **Guardar video** vuelve a quedar en la barra del video. YouTube lo borraba al meterlo dentro de la fila que ella misma reconstruye.
+- El anuncio de la columna derecha (el de «Patrocinado») se esconde, también cuando ya no vive dentro de `#player-ads`.
+- Guardar en una lista y el menú de los tres puntos abren otra vez. El aviso del bloqueador ya no se lleva por delante el contenedor de esos menús.
+
 ## [1.3.1] - 2026-12-06
 
 ### Corregido

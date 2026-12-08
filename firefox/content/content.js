@@ -234,6 +234,35 @@ function ensureRegularButton() {
     });
 }
 
+const PAGE_AD_SELECTORS = [
+    "#player-ads",
+    "#masthead-ad",
+    "#watch7-sidebar-ads",
+    "ytd-player-legacy-desktop-watch-ads-renderer",
+    "ytd-companion-slot-renderer",
+    "ytd-companion-legal-text-renderer",
+    "ytd-action-companion-ad-renderer",
+    "ytd-ad-slot-renderer",
+    "ytd-in-feed-ad-layout-renderer",
+    "ytd-display-ad-renderer",
+    "ytd-banner-promo-renderer",
+    "ytd-statement-banner-renderer",
+    "ytd-promoted-sparkles-web-renderer",
+    "ytm-promoted-sparkles-web-renderer",
+    "ytd-promoted-video-renderer",
+    "ytd-video-masthead-ad-advertiser-info-renderer",
+    "ytd-video-masthead-ad-primary-video-renderer",
+    "top-banner-image-text-icon-buttoned-layout-view-model",
+    ".ytwTopBannerImageTextIconButtonedLayoutViewModelHost",
+].join(",");
+
+function hideSurfaceAds() {
+    if (!(settings.active && settings.ads.hidePage)) return;
+    document.querySelectorAll(PAGE_AD_SELECTORS).forEach((node) => {
+        node.style.setProperty("display", "none", "important");
+    });
+}
+
 function scanPage() {
     if (settings.active && settings.shorts.hideFeed) markShorts();
     if (settings.active && settings.focus.hideRecommended) markRecommended();
@@ -241,6 +270,7 @@ function scanPage() {
     else if (!settings.focus.disablePlaylists) syncPlaylists();
     cleanBellTitle();
     ensureRegularButton();
+    hideSurfaceAds();
     syncSponsor();
     syncDislikes();
     syncDownload();
@@ -256,7 +286,8 @@ function syncObserver() {
                 !settings.shorts.redirect ||
                 settings.focus.hideNotificationBell ||
                 settings.dislikes?.show ||
-                settings.download?.button));
+                settings.download?.button ||
+                settings.ads?.hidePage));
     if (!needed) {
         if (observer) {
             observer.disconnect();
@@ -289,18 +320,28 @@ function restoreVideo(video) {
 
 function dismissAdWall() {
     if (!(settings.active && settings.ads.blockVideo)) return;
-    const wall = /bloqueador de anuncios|ad blocker|ads blocker|allow ads|permitir anuncios/i;
-    document.querySelectorAll("ytd-enforcement-message-view-model, ytd-popup-container").forEach((node) => {
-        const text = node.innerText || "";
-        if (!node.matches("ytd-enforcement-message-view-model") && !wall.test(text)) return;
-        const container = node.closest("ytd-popup-container") || node;
-        container.remove();
+    const messages = document.querySelectorAll("ytd-enforcement-message-view-model");
+    if (!messages.length) return;
+    let closedWall = false;
+    messages.forEach((node) => {
+        const dialog = node.closest("tp-yt-paper-dialog");
+        const keepsMenu = dialog?.querySelector(
+            "ytd-menu-popup-renderer, ytd-add-to-playlist-renderer, ytd-unified-share-panel-renderer",
+        );
+        if (keepsMenu) return;
+        const host = dialog || node;
+        const shown = host.getBoundingClientRect().height > 0;
+        host.remove();
+        if (shown) closedWall = true;
     });
-    if (!document.querySelector("ytd-popup-container")) {
-        document.querySelectorAll("tp-yt-iron-overlay-backdrop").forEach((node) => node.remove());
-        document.documentElement.style.overflow = "";
-        document.body.style.overflow = "";
-    }
+    if (!closedWall) return;
+    const menuOpen = document.querySelector(
+        "ytd-menu-popup-renderer, ytd-add-to-playlist-renderer, ytd-unified-share-panel-renderer",
+    );
+    if (menuOpen) return;
+    document.querySelectorAll("tp-yt-iron-overlay-backdrop").forEach((node) => node.remove());
+    document.documentElement.style.overflow = "";
+    document.body.style.overflow = "";
 }
 
 function skipVideoAd() {
@@ -862,16 +903,16 @@ function bestDirectFormat(response) {
 }
 
 function syncDownload() {
-    const current = document.querySelector(".yc-download");
+    const current = document.querySelector("ytd-watch-metadata .yc-download, .yc-download");
     const enabled = Boolean(settings.active && settings.download && settings.download.button);
     const videoId = currentVideoId();
     if (!enabled || location.pathname !== "/watch" || !videoId) {
         if (current) current.remove();
         return;
     }
-    const bar = document.querySelector("#top-level-buttons-computed, #actions-inner #top-level-buttons-computed");
-    if (!bar) return;
-    if (current && current.dataset.videoId === videoId && bar.contains(current)) return;
+    const menu = document.querySelector("ytd-watch-metadata ytd-menu-renderer");
+    if (!menu) return;
+    if (current && current.dataset.videoId === videoId && current.parentElement === menu) return;
     if (current) current.remove();
     const button = document.createElement("button");
     button.type = "button";
@@ -902,7 +943,7 @@ function syncDownload() {
             button.textContent = result && result.ok ? "Guardando…" : "No se pudo guardar";
         });
     });
-    bar.appendChild(button);
+    menu.insertBefore(button, menu.firstChild);
 }
 
 function apply() {

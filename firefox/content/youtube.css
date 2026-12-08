@@ -16,7 +16,13 @@ html.yc-hide-page-ads #video-masthead,
 html.yc-hide-page-ads #player-ads,
 html.yc-hide-page-ads #watch7-sidebar-ads,
 html.yc-hide-page-ads .ad-div,
-html.yc-hide-page-ads .ad-overlay {
+html.yc-hide-page-ads .ad-overlay,
+html.yc-hide-page-ads ytd-companion-slot-renderer,
+html.yc-hide-page-ads ytd-player-legacy-desktop-watch-ads-renderer,
+html.yc-hide-page-ads ytd-companion-legal-text-renderer,
+html.yc-hide-page-ads ytd-promoted-video-renderer,
+html.yc-hide-page-ads top-banner-image-text-icon-buttoned-layout-view-model,
+html.yc-hide-page-ads .ytwTopBannerImageTextIconButtonedLayoutViewModelHost {
     display: none !important;
 }
 
@@ -177,15 +183,15 @@ html.yc-hide-nonlists ytd-guide-section-renderer:nth-child(n + 2) {
     pointer-events: none;
 }
 
-ytd-enforcement-message-view-model,
-ytd-popup-container:has(ytd-enforcement-message-view-model) {
+ytd-enforcement-message-view-model {
     display: none !important;
 }
 
 .yc-download {
     align-self: center;
+    flex: 0 0 auto;
     height: 36px;
-    margin-left: 8px;
+    margin-right: 8px;
     padding: 0 14px;
     border: 0;
     border-radius: 18px;
